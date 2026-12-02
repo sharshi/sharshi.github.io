@@ -7,18 +7,21 @@
     <link rel="shortcut icon" type="image/x-icon" href="{{ '/images/favicon.png' | relative_url }}">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta property="og:description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | truncate: 160 }}{% else %}{{ site.description | truncate: 160 }}{% endif %}">
+    <meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}{% elsif page.description %}{{ page.description | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description | truncate: 160 }}{% endif %}">
+    <meta property="og:description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}{% elsif page.description %}{{ page.description | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description | truncate: 160 }}{% endif %}">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,520&family=Frank+Ruhl+Libre:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
 </head>
-<body>
+<body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
     <header class="site-header">
         <div class="wrap header-inner">
             <a class="wordmark" href="{{ '/' | relative_url }}">Shersheial Borisute</a>
             <nav class="site-nav">
-                <a href="{{ '/things.html' | relative_url }}"{% if page.url contains '/things' %} class="active"{% endif %}>Things</a>
+                <a href="https://shafeh.org/" target="_blank" rel="noopener">Shafeh</a>
+                <a href="{{ '/things/' | relative_url }}"{% if page.url contains '/things' %} class="active"{% endif %}>Things</a>
                 <a href="{{ '/posts/' | relative_url }}"{% if page.url contains '/posts' %} class="active"{% endif %}>Posts</a>
             </nav>
         </div>
@@ -30,7 +33,7 @@
 
     <footer class="site-footer">
         <div class="wrap footer-inner">
-            <span>&copy; 613</span>
+            <span>Pomona, New York <span aria-hidden="true">&middot;</span> &copy; 613</span>
             <nav class="footer-nav">
                 <a href="mailto:contact@sharshi.com">Email</a>
                 <a href="https://github.com/sharshi/" target="_blank" rel="noopener">GitHub</a>
