@@ -1,51 +1,132 @@
 ---
 layout: page
+description: "Shersheial Borisute, in Pomona, New York. A Chabad siddur people use, Shafeh, nigunim, and small web tools made for the fun of it."
+body_class: house-page
 ---
-<section class="hero">
-    <h1>Shersheial Borisute</h1>
-    <div class="bio">
-        <p>I'm a software engineer who builds apps people use every day, and small web tools for the fun of it.</p>
+<div class="house">
+    <div class="house-intro">
+        <p class="house-place">
+            <span>Pomona</span>
+            <span>New York</span>
+            <span>Chabad</span>
+        </p>
+        <div>
+            <h1>Shersheial Borisute</h1>
+            <p class="house-lead">I'm a software engineer who builds apps people use every day, and small web tools for the fun of it.</p>
+            <p>I live in Pomona. A lot of what I make is for davening, for learning, and for nigunim. Pajama Shmiel is a point-and-click game. The rest of this site is toys I wanted to exist.</p>
+        </div>
     </div>
-</section>
 
-<section class="section feature">
-    <img class="feature-icon" src="{{ '/images/siddur.jpg' | relative_url }}" alt="Siddur Torah Ohr app icon" width="96" height="96">
-    <div>
-        <h2><a href="{% post_url 2024-01-15-siddur-torah-ohr %}">Siddur Torah Ohr</a></h2>
-        <p>My main project is a Chabad siddur for iPhone. It works out where you are, the Hebrew date and the time of day, and opens to the prayers you actually need right now. About 35,000 people use it each month.</p>
-        <p class="feature-links"><a href="https://apps.apple.com/us/app/siddur-torah-ohr-chabad/id1065612931" target="_blank" rel="noopener">App Store</a> · <a href="{% post_url 2024-01-15-siddur-torah-ohr %}">How it works</a></p>
-    </div>
-</section>
+    <section class="book" aria-labelledby="siddur-title">
+        <div class="book-face">
+            <img src="{{ '/images/siddur.jpg' | relative_url }}" alt="Siddur Torah Ohr app icon, an open book and the word siddur" width="120" height="120">
+            <p class="book-hebrew" lang="he" dir="rtl">סדור תורה אור</p>
+            <p class="book-kicker">Chabad · iPhone</p>
+        </div>
+        <div class="book-text">
+            <h2 id="siddur-title"><a href="{% post_url 2024-01-15-siddur-torah-ohr %}">Siddur Torah Ohr</a></h2>
+            <p>My main project is a Chabad siddur for iPhone. It works out where you are, the Hebrew date and the time of day, and opens to the prayers you actually need right now. About 35,000 people use it each month.</p>
+            <p class="book-links"><a href="https://apps.apple.com/us/app/siddur-torah-ohr-chabad/id1065612931" target="_blank" rel="noopener">App Store</a> · <a href="{% post_url 2024-01-15-siddur-torah-ohr %}">How it works</a> · <a href="https://shafeh.org/apps/siddur" target="_blank" rel="noopener">Shafeh</a></p>
+            <p class="book-also">Also on the App Store: <a href="https://apps.apple.com/us/app/id917018909" target="_blank" rel="noopener">Tikkun Korim</a>, for practicing a parsha, and <a href="https://apps.apple.com/app/id1088031571" target="_blank" rel="noopener">Megillah</a> for Purim. Tap the line and the trop and the vowels step aside, so you can see if you know it.</p>
+        </div>
+    </section>
 
-<section class="section">
-    <div class="section-head">
-        <h2 class="section-title">Things I've made lately</h2>
-        <a href="{{ '/things.html' | relative_url }}" class="read-more">All things →</a>
-    </div>
-    <div class="things-grid">
-        <a class="applet-card" href="{{ '/wikiwalk.html' | relative_url }}">
-            <h3>Wiki Walk</h3>
-            <p>Every geotagged Wikipedia article within a half-hour walk of a place, pinned on a map.</p>
-        </a>
-        <a class="applet-card" href="{{ '/crane.html' | relative_url }}">
-            <h3>Paper Crane Flight</h3>
-            <p>An origami crane flapping over a low-poly valley, folded from a real crease pattern.</p>
-        </a>
-        <a class="applet-card" href="{{ '/shtetl.html' | relative_url }}">
-            <h3>The Shtetl</h3>
-            <p>Scroll through a little village where each building is one of my projects.</p>
-        </a>
-        <a class="applet-card" href="{{ '/timeline.html' | relative_url }}">
-            <h3>Tanach Timeline</h3>
-            <p>People and places from the Hebrew Bible on an interactive timeline.</p>
-        </a>
-        <a class="applet-card" href="{{ '/202.html' | relative_url }}">
-            <h3>Route 202 Explorer</h3>
-            <p>Points of interest along U.S. Route 202 on an interactive map.</p>
-        </a>
-        <a class="applet-card" href="{{ '/qrcode.html' | relative_url }}">
-            <h3>QR Code Generator</h3>
-            <p>QR codes from any text or URL, with custom colours. Download as PNG or SVG.</p>
-        </a>
-    </div>
-</section>
+    <section class="rooms" aria-label="Shafeh, nigunim, and Pajama Shmiel">
+        <article class="room">
+            <h2>Shafeh</h2>
+            <p>Shafeh is the learning site the siddur belongs to. The day's Chumash, Tehillim, Tanya, and the rest of the learning, and a library you open by naming the text. The same library is an MCP server, so an assistant can open it too.</p>
+            <p class="room-links"><a href="https://shafeh.org/" target="_blank" rel="noopener">shafeh.org</a> · <a href="https://shafeh.org/connect" target="_blank" rel="noopener">connect an assistant</a> · <a href="{{ '/ana-avda-ui-directions/' | relative_url }}">six sketches for the interface</a></p>
+        </article>
+        <article class="room">
+            <h2>Nigunim</h2>
+            <p>I make nigunim. What you can play here is simpler: <a href="{{ '/guitar.html' | relative_url }}">guitar chords</a> and <a href="{{ '/music-game-gpt5.html' | relative_url }}">a drum kit</a>.</p>
+            <svg class="staff" viewBox="0 0 200 40" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1">
+                    <path d="M0 8h200M0 14h200M0 20h200M0 26h200M0 32h200"/>
+                </g>
+                <g fill="currentColor">
+                    <ellipse cx="36" cy="26" rx="5.5" ry="4" transform="rotate(-18 36 26)"/>
+                    <ellipse cx="84" cy="18" rx="5.5" ry="4" transform="rotate(-18 84 18)"/>
+                    <ellipse cx="128" cy="22" rx="5.5" ry="4" transform="rotate(-20 128 22)"/>
+                    <ellipse cx="168" cy="14" rx="5.5" ry="4" transform="rotate(-16 168 14)"/>
+                </g>
+            </svg>
+        </article>
+        <article class="room room-night">
+            <h2>Pajama Shmiel</h2>
+            <p>A point-and-click game.</p>
+            <div class="night-window" aria-hidden="true">
+                <span class="moon"></span>
+                <span class="cottage"></span>
+            </div>
+        </article>
+    </section>
+
+    <section class="section" aria-labelledby="lately-title">
+        <div class="section-head">
+            <h2 id="lately-title" class="section-title">Things I've made lately</h2>
+            <a href="{{ '/things/' | relative_url }}" class="read-more">All things</a>
+        </div>
+        <div class="slip-grid">
+            <a class="slip" href="{{ '/wikiwalk.html' | relative_url }}">
+                <span class="slip-kicker">Map</span>
+                <h3>Wiki Walk</h3>
+                <p>Every geotagged Wikipedia article within a half-hour walk of a place, pinned on a map.</p>
+            </a>
+            <a class="slip" href="{{ '/crane.html' | relative_url }}">
+                <span class="slip-kicker">Paper</span>
+                <h3>Paper Crane Flight</h3>
+                <p>An origami crane flapping over a low-poly valley, folded from a real crease pattern.</p>
+            </a>
+            <a class="slip" href="{{ '/shtetl.html' | relative_url }}">
+                <span class="slip-kicker">Village</span>
+                <h3>The Shtetl</h3>
+                <p>Scroll through a little village where each building is one of my projects.</p>
+            </a>
+            <a class="slip" href="{{ '/timeline.html' | relative_url }}">
+                <span class="slip-kicker">Tanach</span>
+                <h3>Tanach Timeline</h3>
+                <p>People and places from the Hebrew Bible on an interactive timeline.</p>
+            </a>
+            <a class="slip" href="{{ '/202.html' | relative_url }}">
+                <span class="slip-kicker">Road</span>
+                <h3>Route 202 Explorer</h3>
+                <p>Points of interest along U.S. Route 202 on an interactive map.</p>
+            </a>
+            <a class="slip" href="{{ '/qrcode.html' | relative_url }}">
+                <span class="slip-kicker">Tool</span>
+                <h3>QR Code Generator</h3>
+                <p>QR codes from any text or URL, with custom colours. Download as PNG or SVG.</p>
+            </a>
+        </div>
+        <p class="also-line">Also on this site: <a href="{{ '/diff.html' | relative_url }}">a diff checker</a>, <a href="{{ '/run.html' | relative_url }}">a four-week running plan</a>, <a href="{{ '/vo2.html' | relative_url }}">a VO₂ calculator</a>, and <a href="{{ '/ana-avda-ui-directions/' | relative_url }}">the Shafeh sketches</a>.</p>
+    </section>
+
+    <section class="section" aria-labelledby="earlier-title">
+        <h2 id="earlier-title" class="section-title">Earlier</h2>
+        <ul class="earlier">
+            <li><a href="{% post_url 2024-07-05-tidy-albatross %}">Tidy Albatross</a> — an endless runner where you help an albatross clean a beach. <a href="https://tidyalbatross.com" target="_blank" rel="noopener">tidyalbatross.com</a></li>
+            <li><a href="{% post_url 2024-05-20-morning-dash %}">Morning Dash</a> — weather, the commute, and the calendar, in one glance.</li>
+            <li><a href="{% post_url 2024-03-10-web-hunt %}">Web Hunt</a> — a Product Hunt-style place for people to share what they made.</li>
+            <li><a href="{% post_url 2025-08-07-road-trip %}">A road trip, planned with too many tabs</a>, and then <a href="{% post_url 2025-08-18-road-trip-app %}">a small app for it</a>.</li>
+        </ul>
+    </section>
+
+    <section class="section" aria-labelledby="notes-title">
+        <div class="section-head">
+            <h2 id="notes-title" class="section-title">Notes</h2>
+            <a href="{{ '/posts/' | relative_url }}" class="read-more">All posts</a>
+        </div>
+        <ol class="note-list">
+            {% for post in site.posts limit:4 %}
+            <li>
+                <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+                <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%B %Y" }}</time>
+                {% if post.excerpt %}
+                <p>{{ post.excerpt | strip_html | truncate: 140 }}</p>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+</div>
