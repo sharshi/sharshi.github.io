@@ -3,7 +3,7 @@ layout: post
 title: "The Right Attention"
 date: 2026-12-03
 excerpt: "Attention is hard"
-category: concept
+category: note
 ---
 
 
