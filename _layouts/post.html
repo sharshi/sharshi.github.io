@@ -1,18 +1,6 @@
 ---
 layout: page
 ---
-<nav class="breadcrumb">
-    <a href="{{ '/' | relative_url }}" class="breadcrumb-link">Home</a>
-    <span class="breadcrumb-separator">/</span>
-    <a href="{{ '/posts' | relative_url }}" class="breadcrumb-link">Posts</a>
-    {% if page.series %}
-    <span class="breadcrumb-separator">/</span>
-    <a href="/posts/{{ page.series | slugify }}/" class="breadcrumb-link">{{ page.series }}</a>
-    {% endif %}
-    <span class="breadcrumb-separator">/</span>
-    <span class="breadcrumb-current">{{ page.title }}</span>
-</nav>
-
 <article class="post-container">
     <header class="post-header">
         <h1 class="post-title">{{ page.title }}</h1>

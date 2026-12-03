@@ -50,6 +50,24 @@ body_class: house-page
         </article>
     </section>
 
+    <section class="section" aria-labelledby="notes-title">
+        <div class="section-head">
+            <h2 id="notes-title" class="section-title">Notes</h2>
+            <a href="{{ '/posts/' | relative_url }}" class="read-more">All posts</a>
+        </div>
+        <ol class="note-list">
+            {% for post in site.posts limit:4 %}
+            <li>
+                <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+                <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%B %Y" }}</time>
+                {% if post.excerpt %}
+                <p>{{ post.excerpt | strip_html | truncate: 140 }}</p>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+
     <section class="section" aria-labelledby="lately-title">
         <div class="section-head">
             <h2 id="lately-title" class="section-title">Things I've made lately</h2>
@@ -148,23 +166,5 @@ body_class: house-page
             <li><a href="{% post_url 2024-03-10-web-hunt %}">Web Hunt</a> — a Product Hunt-style place for people to share what they made.</li>
             <li><a href="{% post_url 2025-08-07-road-trip %}">A road trip, planned with too many tabs</a>, and then <a href="{% post_url 2025-08-18-road-trip-app %}">a small app for it</a>.</li>
         </ul>
-    </section>
-
-    <section class="section" aria-labelledby="notes-title">
-        <div class="section-head">
-            <h2 id="notes-title" class="section-title">Notes</h2>
-            <a href="{{ '/posts/' | relative_url }}" class="read-more">All posts</a>
-        </div>
-        <ol class="note-list">
-            {% for post in site.posts limit:4 %}
-            <li>
-                <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-                <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%B %Y" }}</time>
-                {% if post.excerpt %}
-                <p>{{ post.excerpt | strip_html | truncate: 140 }}</p>
-                {% endif %}
-            </li>
-            {% endfor %}
-        </ol>
     </section>
 </div>
