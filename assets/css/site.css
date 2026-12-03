@@ -760,6 +760,11 @@ a.applet-card:hover h3,
    Single post
    -------------------------------------------------------------------------- */
 
+/* Keep posts at a comfortable reading measure; stays left-aligned */
+.post-container {
+    max-width: 46rem;
+}
+
 .post-container .post-header {
     margin-bottom: 2.5rem;
     padding-bottom: 1.5rem;
