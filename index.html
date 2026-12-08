@@ -1,52 +1,22 @@
 ---
 layout: page
-description: "Shersheial Borisute. A Chabad siddur people use, Shafeh, nigunim, and small web tools made for the fun of it."
+description: "Siddur Torah Ohr, Shafeh, and small web tools."
 body_class: house-page
 ---
 <div class="house">
-    <div class="house-intro">
-        <div>
-            <h1>Shersheial Borisute</h1>
-            <p class="house-lead">I'm a software engineer who builds apps people use every day, and small web tools for the fun of it.</p>
-            <p>A lot of what I make is for davening, for learning, and for nigunim. The rest of this site is tools I wanted to exist.</p>
-        </div>
-    </div>
-
-    <section class="book" aria-labelledby="siddur-title">
-        <div class="book-face">
-            <img src="{{ '/images/siddur.jpg' | relative_url }}" alt="Siddur Torah Ohr app icon, an open book and the word siddur" width="120" height="120">
-            <p class="book-hebrew" lang="he" dir="rtl">סדור תורה אור</p>
-            <p class="book-kicker">Chabad · iPhone</p>
-        </div>
-        <div class="book-text">
-            <h2 id="siddur-title"><a href="{% post_url 2024-01-15-siddur-torah-ohr %}">Siddur Torah Ohr</a></h2>
-            <p>My main project is a Chabad siddur for iPhone. It works out where you are, the Hebrew date and the time of day, and opens to the prayers you actually need right now. About 35,000 people use it each month.</p>
-            <p class="book-links"><a href="https://apps.apple.com/us/app/siddur-torah-ohr-chabad/id1065612931" target="_blank" rel="noopener">App Store</a> · <a href="{% post_url 2024-01-15-siddur-torah-ohr %}">How it works</a> · <a href="https://shafeh.org/apps/siddur" target="_blank" rel="noopener">Shafeh</a></p>
-            <p class="book-also">Also on the App Store: <a href="https://apps.apple.com/us/app/id917018909" target="_blank" rel="noopener">Tikkun Korim</a>, for practicing a parsha, and <a href="https://apps.apple.com/app/id1088031571" target="_blank" rel="noopener">Megillah</a> for Purim. Tap the line and the trop and the vowels step aside, so you can see if you know it.</p>
-        </div>
-    </section>
-
-    <section class="rooms" aria-label="Shafeh and nigunim">
-        <article class="room">
-            <h2>Shafeh</h2>
-            <p>Shafeh is the learning site the siddur belongs to. The day's Chumash, Tehillim, Tanya, and the rest of the learning, and a library you open by naming the text. The same library is an MCP server, so an assistant can open it too.</p>
-            <p class="room-links"><a href="https://shafeh.org/" target="_blank" rel="noopener">shafeh.org</a> · <a href="https://shafeh.org/connect" target="_blank" rel="noopener">connect an assistant</a></p>
+    <section class="project-cards" aria-label="Featured projects">
+        <article class="project-card">
+            <img src="{{ '/images/siddur.jpg' | relative_url }}" alt="" width="44" height="44">
+            <div>
+                <h2><a href="{% post_url 2024-01-15-siddur-torah-ohr %}">Siddur Torah Ohr</a></h2>
+                <a class="project-card-link" href="https://apps.apple.com/us/app/id1065612931" target="_blank" rel="noopener" aria-label="Siddur Torah Ohr App Store listing">App</a>
+            </div>
         </article>
-        <article class="room">
-            <h2>Nigunim</h2>
-            <p>I record Chabad nigunim as Sharshiel and put them out as they're ready. <em>Nigunim One</em>, a six-song EP, came out in September: Didan Notzach, Harninu, Zol, Rotzisa, and Niggun Hakafos twice, once orchestral and once rock. Since then there have been singles: a Shema, Niggun Hisvaadus, and a nigun for Rosh Chodesh Kislev.</p>
-            <p class="room-links"><a href="https://music.sharshi.com/" target="_blank" rel="noopener">music.sharshi.com</a> · <a href="{{ '/guitar.html' | relative_url }}">guitar chords</a></p>
-            <svg class="staff" viewBox="0 0 200 40" aria-hidden="true">
-                <g fill="none" stroke="currentColor" stroke-width="1">
-                    <path d="M0 8h200M0 14h200M0 20h200M0 26h200M0 32h200"/>
-                </g>
-                <g fill="currentColor">
-                    <ellipse cx="36" cy="26" rx="5.5" ry="4" transform="rotate(-18 36 26)"/>
-                    <ellipse cx="84" cy="18" rx="5.5" ry="4" transform="rotate(-18 84 18)"/>
-                    <ellipse cx="128" cy="22" rx="5.5" ry="4" transform="rotate(-20 128 22)"/>
-                    <ellipse cx="168" cy="14" rx="5.5" ry="4" transform="rotate(-16 168 14)"/>
-                </g>
-            </svg>
+        <article class="project-card">
+            <div>
+                <h2>Shafeh</h2>
+                <a class="project-card-link" href="https://shafeh.org/" target="_blank" rel="noopener">shafeh.org</a>
+            </div>
         </article>
     </section>
 
