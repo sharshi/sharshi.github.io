@@ -19,42 +19,20 @@ body_class: house-page
     </article>
 </section>
 
-<div class="home-content">
-    <section aria-labelledby="notes-title">
-        <div class="home-section-head">
-            <h2 id="notes-title">Notes</h2>
-            <a href="{{ '/posts/' | relative_url }}">All posts</a>
-        </div>
-        <ol class="home-notes" role="list">
-            {% for post in site.posts limit:4 %}
-            <li>
-                <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
-                <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%B %Y" }}</time>
-                {% if post.excerpt %}
-                <p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 140 }}</p>
-                {% endif %}
-            </li>
-            {% endfor %}
-        </ol>
-    </section>
-
-    <section aria-labelledby="things-title">
-        <div class="home-section-head">
-            <h2 id="things-title">Things</h2>
-            <a href="{{ '/things/' | relative_url }}">All things</a>
-        </div>
-        <ul class="home-tools" role="list">
-            <li><a href="{{ '/wikiwalk.html' | relative_url }}">Wiki Walk</a><p>Find Wikipedia articles within a half-hour walk.</p></li>
-            <li><a href="{{ '/crane.html' | relative_url }}">Paper Crane</a><p>Fly an origami crane over a low-poly valley.</p></li>
-            <li><a href="{{ '/shtetl.html' | relative_url }}">The Shtetl</a><p>Explore a village where each building is one of my projects.</p></li>
-            <li><a href="{{ '/timeline.html' | relative_url }}">Tanach Timeline</a><p>People and places from the Torah on a timeline.</p></li>
-            <li><a href="{{ '/202.html' | relative_url }}">Route 202</a><p>Points of interest along U.S. Route 202.</p></li>
-            <li><a href="{{ '/qrcode.html' | relative_url }}">QR Codes</a><p>Create a QR code from text or a URL.</p></li>
-        </ul>
-        <ul class="home-other-tools" role="list">
-            <li><a href="{{ '/diff.html' | relative_url }}">Diff checker</a></li>
-            <li><a href="{{ '/run.html' | relative_url }}">Four-week running plan</a></li>
-            <li><a href="{{ '/vo2.html' | relative_url }}">VO₂ calculator</a></li>
-        </ul>
-    </section>
-</div>
+<section class="home-writing" aria-labelledby="notes-title">
+    <div class="home-section-head">
+        <h2 id="notes-title">Notes</h2>
+        <a href="{{ '/posts/' | relative_url }}">All posts</a>
+    </div>
+    <ol class="home-notes" role="list">
+        {% for post in site.posts limit:4 %}
+        <li>
+            <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+            <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%B %Y" }}</time>
+            {% if post.excerpt %}
+            <p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 140 }}</p>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</section>

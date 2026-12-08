@@ -40,6 +40,7 @@
 }
 
 .house-page .site-main {
+    flex: none;
     padding-block: 1.5rem 0;
 }
 
@@ -75,14 +76,12 @@
 }
 
 .home-project-link,
-.home-section-head a,
-.home-other-tools {
+.home-section-head a {
     font-size: 0.875rem;
 }
 
-.home-content {
-    display: grid;
-    gap: 2.5rem clamp(2rem, 7vw, 6rem);
+.home-writing {
+    max-width: 42rem;
 }
 
 .home-section-head {
@@ -98,14 +97,8 @@
     font-weight: 700;
 }
 
-.home-notes,
-.home-tools,
-.home-other-tools {
+.home-notes {
     list-style: none;
-}
-
-.home-notes,
-.home-tools {
     display: grid;
     gap: 1.35rem;
 }
@@ -118,21 +111,18 @@
 }
 
 .home-project h2 a,
-.home-notes h3 a,
-.home-tools a {
+.home-notes h3 a {
     color: var(--ink-strong);
     text-decoration: none;
 }
 
 .home-project h2 a:hover,
-.home-notes h3 a:hover,
-.home-tools a:hover {
+.home-notes h3 a:hover {
     color: var(--accent);
     text-decoration: underline;
 }
 
-.home-notes time,
-.home-tools p {
+.home-notes time {
     color: var(--ink-faint);
     font-size: 0.875rem;
 }
@@ -143,25 +133,9 @@
     text-wrap: pretty;
 }
 
-.home-tools {
-    gap: 0.85rem;
-}
-
-.home-tools a {
-    font-weight: 650;
-}
-
-.home-other-tools {
-    display: flex;
+.house-page .home-tool-links {
     flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-    margin-top: 1.15rem;
-}
-
-@media (min-width: 48rem) {
-    .home-content {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    }
+    gap: 0.45rem 1rem;
 }
 
 @media (max-width: 27rem) {

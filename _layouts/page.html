@@ -24,7 +24,6 @@
             <a class="wordmark" href="{{ '/' | relative_url }}">Shersheial Borisute</a>
             <nav class="site-nav">
                 {% unless page.body_class == 'house-page' %}<a href="https://shafeh.org/" target="_blank" rel="noopener">Shafeh</a>{% endunless %}
-                <a href="{{ '/things/' | relative_url }}"{% if page.url contains '/things' %} class="active"{% endif %}>Things</a>
                 <a href="{{ '/posts/' | relative_url }}"{% if page.url contains '/posts' %} class="active"{% endif %}>Posts</a>
             </nav>
         </div>
@@ -35,9 +34,26 @@
     </main>
 
     <footer class="site-footer">
+        {% if page.body_class == 'house-page' %}
+        <div class="wrap footer-inner">
+            <nav class="footer-nav home-tool-links" aria-label="Things">
+                <a href="{{ '/wikiwalk.html' | relative_url }}">Wiki Walk</a>
+                <a href="{{ '/crane.html' | relative_url }}">Paper Crane</a>
+                <a href="{{ '/shtetl.html' | relative_url }}">The Shtetl</a>
+                <a href="{{ '/timeline.html' | relative_url }}">Tanach Timeline</a>
+                <a href="{{ '/202.html' | relative_url }}">Route 202</a>
+                <a href="{{ '/qrcode.html' | relative_url }}">QR Codes</a>
+                <a href="{{ '/diff.html' | relative_url }}">Diff checker</a>
+                <a href="{{ '/run.html' | relative_url }}">Four-week running plan</a>
+                <a href="{{ '/vo2.html' | relative_url }}">VO₂ calculator</a>
+                <a href="{{ '/things/' | relative_url }}">All things</a>
+            </nav>
+        </div>
+        {% endif %}
         <div class="wrap footer-inner">
             <span>&copy; 613</span>
-            <nav class="footer-nav">
+            <nav class="footer-nav" aria-label="Site links">
+                {% unless page.body_class == 'house-page' %}<a href="{{ '/things/' | relative_url }}">Things</a>{% endunless %}
                 <a href="mailto:contact@sharshi.com">Email</a>
                 <a href="https://github.com/sharshi/" target="_blank" rel="noopener">GitHub</a>
                 <a href="https://x.com/shersheial/" target="_blank" rel="noopener">X</a>
