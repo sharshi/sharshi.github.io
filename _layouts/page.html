@@ -14,13 +14,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,520&family=Frank+Ruhl+Libre:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+    {% if page.body_class == 'house-page' %}
+    <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
+    {% endif %}
 </head>
 <body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
     <header class="site-header">
         <div class="wrap header-inner">
             <a class="wordmark" href="{{ '/' | relative_url }}">Shersheial Borisute</a>
             <nav class="site-nav">
-                <a href="https://shafeh.org/" target="_blank" rel="noopener">Shafeh</a>
+                {% unless page.body_class == 'house-page' %}<a href="https://shafeh.org/" target="_blank" rel="noopener">Shafeh</a>{% endunless %}
                 <a href="{{ '/things/' | relative_url }}"{% if page.url contains '/things' %} class="active"{% endif %}>Things</a>
                 <a href="{{ '/posts/' | relative_url }}"{% if page.url contains '/posts' %} class="active"{% endif %}>Posts</a>
             </nav>

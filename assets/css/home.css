@@ -1,0 +1,171 @@
+.house-page {
+    --bg: #fff;
+    --surface: #f0f3f7;
+    --ink: #273443;
+    --ink-strong: #172332;
+    --ink-soft: #465568;
+    --ink-faint: #526174;
+    --accent: #214e86;
+    --font-ui: system-ui, sans-serif;
+    --font-display: var(--font-ui);
+    font: 1rem/1.55 var(--font-ui);
+    background-image: none;
+}
+
+.house-page .wrap {
+    max-width: 69rem;
+    margin-inline: auto;
+}
+
+.house-page .site-header,
+.house-page .site-footer {
+    border: 0;
+}
+
+.house-page .header-inner {
+    padding-block: 1.5rem 0.75rem;
+}
+
+.house-page .site-nav {
+    gap: 1.25rem;
+}
+
+.house-page .site-nav a {
+    padding: 0.25rem 0;
+}
+
+.house-page .site-nav a:hover {
+    background: transparent;
+    text-decoration: underline;
+}
+
+.house-page .site-main {
+    padding-block: 1.5rem 0;
+}
+
+.house-page .footer-inner {
+    padding-block: 1rem 1.5rem;
+}
+
+.home-projects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.home-project {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.4rem;
+    background: var(--surface);
+}
+
+.home-project img {
+    flex: none;
+    border-radius: 0.5rem;
+}
+
+.home-project h2,
+.home-notes h3 {
+    font-size: 1.15rem;
+    font-weight: 650;
+}
+
+.home-project-link,
+.home-section-head a,
+.home-other-tools {
+    font-size: 0.875rem;
+}
+
+.home-content {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 7vw, 6rem);
+}
+
+.home-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.home-section-head h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.home-notes,
+.home-tools,
+.home-other-tools {
+    list-style: none;
+}
+
+.home-notes,
+.home-tools {
+    display: grid;
+    gap: 1.35rem;
+}
+
+.home-notes li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+}
+
+.home-project h2 a,
+.home-notes h3 a,
+.home-tools a {
+    color: var(--ink-strong);
+    text-decoration: none;
+}
+
+.home-project h2 a:hover,
+.home-notes h3 a:hover,
+.home-tools a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.home-notes time,
+.home-tools p {
+    color: var(--ink-faint);
+    font-size: 0.875rem;
+}
+
+.home-notes p {
+    grid-column: 1 / -1;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+}
+
+.home-tools {
+    gap: 0.85rem;
+}
+
+.home-tools a {
+    font-weight: 650;
+}
+
+.home-other-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-top: 1.15rem;
+}
+
+@media (min-width: 48rem) {
+    .home-content {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+}
+
+@media (max-width: 27rem) {
+    .home-notes li {
+        grid-template-columns: 1fr;
+    }
+}

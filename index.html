@@ -3,128 +3,58 @@ layout: page
 description: "Siddur Torah Ohr, Shafeh, and small web tools."
 body_class: house-page
 ---
-<div class="house">
-    <section class="project-cards" aria-label="Featured projects">
-        <article class="project-card">
-            <img src="{{ '/images/siddur.jpg' | relative_url }}" alt="" width="44" height="44">
-            <div>
-                <h2><a href="{% post_url 2024-01-15-siddur-torah-ohr %}">Siddur Torah Ohr</a></h2>
-                <a class="project-card-link" href="https://apps.apple.com/us/app/id1065612931" target="_blank" rel="noopener" aria-label="Siddur Torah Ohr App Store listing">App</a>
-            </div>
-        </article>
-        <article class="project-card">
-            <div>
-                <h2>Shafeh</h2>
-                <a class="project-card-link" href="https://shafeh.org/" target="_blank" rel="noopener">shafeh.org</a>
-            </div>
-        </article>
-    </section>
-
-    <section class="section" aria-labelledby="notes-title">
-        <div class="section-head">
-            <h2 id="notes-title" class="section-title">Notes</h2>
-            <a href="{{ '/posts/' | relative_url }}" class="read-more">All posts</a>
+<section class="home-projects" aria-label="Featured projects">
+    <article class="home-project">
+        <img src="{{ '/images/siddur.jpg' | relative_url }}" alt="" width="48" height="48">
+        <div>
+            <h2><a href="{% post_url 2024-01-15-siddur-torah-ohr %}">Siddur Torah Ohr</a></h2>
+            <a class="home-project-link" href="https://apps.apple.com/us/app/id1065612931" target="_blank" rel="noopener" aria-label="App Store listing for Siddur Torah Ohr">App</a>
         </div>
-        <ol class="note-list">
+    </article>
+    <article class="home-project">
+        <div>
+            <h2>Shafeh</h2>
+            <a class="home-project-link" href="https://shafeh.org/" target="_blank" rel="noopener">shafeh.org</a>
+        </div>
+    </article>
+</section>
+
+<div class="home-content">
+    <section aria-labelledby="notes-title">
+        <div class="home-section-head">
+            <h2 id="notes-title">Notes</h2>
+            <a href="{{ '/posts/' | relative_url }}">All posts</a>
+        </div>
+        <ol class="home-notes" role="list">
             {% for post in site.posts limit:4 %}
             <li>
-                <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+                <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
                 <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%B %Y" }}</time>
                 {% if post.excerpt %}
-                <p>{{ post.excerpt | strip_html | truncate: 140 }}</p>
+                <p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 140 }}</p>
                 {% endif %}
             </li>
             {% endfor %}
         </ol>
     </section>
 
-    <section class="section" aria-labelledby="lately-title">
-        <div class="section-head">
-            <h2 id="lately-title" class="section-title">Things I've made lately</h2>
-            <a href="{{ '/things/' | relative_url }}" class="read-more">All things</a>
+    <section aria-labelledby="things-title">
+        <div class="home-section-head">
+            <h2 id="things-title">Things</h2>
+            <a href="{{ '/things/' | relative_url }}">All things</a>
         </div>
-        <div class="shelf">
-            <a class="shelf-item" href="{{ '/wikiwalk.html' | relative_url }}" data-kicker="Map" data-title="Wiki Walk">
-                <svg class="shelf-obj obj-wikiwalk" viewBox="0 0 64 64" aria-hidden="true"><path class="o-fill" d="M8 17 L23 12 L41 17 L56 12 V47 L41 52 L23 47 L8 52 Z"/>
-<path d="M23 12 V47 M41 17 V52" class="o-thin"/>
-<path class="o-path" d="M13 45 C18 36 26 42 29 34 S40 27 44 24"/>
-<g class="o-pin"><path class="o-ink" d="M44 25 C40 20 38 18 38 15 A6 6 0 0 1 50 15 C50 18 48 20 44 25 Z"/><circle cx="44" cy="15" r="2" class="o-surface"/></g></svg>
-                <span class="shelf-label">Wiki Walk</span>
-                <span class="shelf-desc">Every geotagged Wikipedia article within a half-hour walk of a place, pinned on a map.</span>
-            </a>
-            <a class="shelf-item" href="{{ '/crane.html' | relative_url }}" data-kicker="Paper" data-title="Paper Crane Flight">
-                <svg class="shelf-obj obj-crane" viewBox="0 0 64 64" aria-hidden="true"><g class="o-bird"><path class="o-wash o-wing o-wing-back" d="M31 38 L45 13 L38 39 Z"/>
-<path class="o-fill" d="M18 41 L32 36 L46 41 L32 47 Z"/>
-<path class="o-fill" d="M18 41 L23 39 L13 23 Z"/><path d="M13 23 L8 26" class="o-line"/>
-<path class="o-fill" d="M46 41 L41 39 L55 25 Z"/>
-<path class="o-fill o-wing" d="M27 38 L35 8 L39 39 Z"/></g>
-<path d="M6 57 L20 52 L30 56 L44 50 L58 55" class="o-thin"/></svg>
-                <span class="shelf-label">Paper Crane</span>
-                <span class="shelf-desc">An origami crane flapping over a low-poly valley, folded from a real crease pattern.</span>
-            </a>
-            <a class="shelf-item" href="{{ '/shtetl.html' | relative_url }}" data-kicker="Village" data-title="The Shtetl">
-                <svg class="shelf-obj obj-shtetl" viewBox="0 0 64 64" aria-hidden="true"><path class="o-fill" d="M5 52 V35 L14 26 L23 35 V52 Z"/>
-<path class="o-fill" d="M41 52 V37 L50 29 L59 37 V52 Z"/>
-<path class="o-fill" d="M21 52 V29 L32 17 L43 29 V52 Z"/>
-<path d="M36 21 V13 H39 V24" class="o-line o-fill"/>
-<rect class="o-win" x="11" y="39" width="6" height="6" style="--d:0"/>
-<rect class="o-win" x="26" y="32" width="4" height="5" style="--d:2"/>
-<rect class="o-win" x="34" y="32" width="4" height="5" style="--d:4"/>
-<rect class="o-win" x="47" y="41" width="6" height="5" style="--d:6"/>
-<rect x="29" y="43" width="6" height="9" class="o-ink"/>
-<path d="M2 52 H62" class="o-line"/></svg>
-                <span class="shelf-label">The Shtetl</span>
-                <span class="shelf-desc">Scroll through a little village where each building is one of my projects.</span>
-            </a>
-            <a class="shelf-item" href="{{ '/timeline.html' | relative_url }}" data-kicker="Tanach" data-title="Tanach Timeline">
-                <svg class="shelf-obj obj-timeline" viewBox="0 0 64 64" aria-hidden="true"><g class="o-sheet"><rect class="o-fill" x="9" y="18" width="46" height="30"/>
-<path d="M13 37 H51" class="o-thin"/>
-<g class="o-events"><circle cx="17" cy="37" r="2.4" style="--d:0"/><circle cx="26" cy="37" r="2.4" style="--d:1"/><circle cx="35" cy="37" r="2.4" style="--d:2"/><circle cx="44" cy="37" r="2.4" style="--d:3"/>
-<path d="M17 34 V25 M26 34 V29 M35 34 V23 M44 34 V28" style="--d:4"/></g></g>
-<g class="o-roll o-roll-l"><rect class="o-wash" x="4" y="14" width="6" height="38" rx="3"/></g>
-<g class="o-roll o-roll-r"><rect class="o-wash" x="54" y="14" width="6" height="38" rx="3"/></g></svg>
-                <span class="shelf-label">Timeline</span>
-                <span class="shelf-desc">People and places from the Torah on an interactive timeline.</span>
-            </a>
-            <a class="shelf-item" href="{{ '/202.html' | relative_url }}" data-kicker="Road" data-title="Route 202 Explorer">
-                <svg class="shelf-obj obj-road" viewBox="0 0 64 64" aria-hidden="true"><path class="o-wash" d="M3 60 L21 30 H27 L45 60 Z"/>
-<path class="o-lane" d="M24 60 V31"/>
-<path d="M50 30 V52" class="o-line"/>
-<g class="o-sign"><path class="o-fill" d="M41 6 H59 C60 8 61 9 62 9 C62 20 57 27 50 31 C43 27 38 20 38 9 C39 9 40 8 41 6 Z"/>
-<text x="50" y="22" text-anchor="middle">202</text></g></svg>
-                <span class="shelf-label">Route 202</span>
-                <span class="shelf-desc">Points of interest along U.S. Route 202 on an interactive map.</span>
-            </a>
-            <a class="shelf-item" href="{{ '/qrcode.html' | relative_url }}" data-kicker="Tool" data-title="QR Code Generator">
-                <svg class="shelf-obj obj-qrcode" viewBox="0 0 64 64" aria-hidden="true"><rect class="o-fill" x="6" y="6" width="52" height="52" rx="2"/><rect x="11" y="11" width="10" height="10" class="o-fill"/><rect x="14" y="14" width="4" height="4" class="o-ink"/><rect x="43" y="11" width="10" height="10" class="o-fill"/><rect x="46" y="14" width="4" height="4" class="o-ink"/><rect x="11" y="43" width="10" height="10" class="o-fill"/><rect x="14" y="46" width="4" height="4" class="o-ink"/><rect class="o-bit" x="34" y="10" width="4" height="4" style="--d:2"/><rect class="o-bit" x="26" y="14" width="4" height="4" style="--d:8"/><rect class="o-bit" x="26" y="18" width="4" height="4" style="--d:2"/><rect class="o-bit" x="34" y="18" width="4" height="4" style="--d:8"/><rect class="o-bit" x="30" y="22" width="4" height="4" style="--d:7"/><rect class="o-bit" x="26" y="26" width="4" height="4" style="--d:2"/><rect class="o-bit" x="30" y="26" width="4" height="4" style="--d:7"/><rect class="o-bit" x="46" y="26" width="4" height="4" style="--d:0"/><rect class="o-bit" x="50" y="26" width="4" height="4" style="--d:0"/><rect class="o-bit" x="10" y="30" width="4" height="4" style="--d:2"/><rect class="o-bit" x="22" y="30" width="4" height="4" style="--d:5"/><rect class="o-bit" x="26" y="30" width="4" height="4" style="--d:7"/><rect class="o-bit" x="42" y="30" width="4" height="4" style="--d:7"/><rect class="o-bit" x="46" y="30" width="4" height="4" style="--d:9"/><rect class="o-bit" x="50" y="30" width="4" height="4" style="--d:2"/><rect class="o-bit" x="14" y="34" width="4" height="4" style="--d:0"/><rect class="o-bit" x="18" y="34" width="4" height="4" style="--d:7"/><rect class="o-bit" x="22" y="34" width="4" height="4" style="--d:1"/><rect class="o-bit" x="30" y="34" width="4" height="4" style="--d:3"/><rect class="o-bit" x="38" y="34" width="4" height="4" style="--d:9"/><rect class="o-bit" x="46" y="34" width="4" height="4" style="--d:2"/><rect class="o-bit" x="50" y="34" width="4" height="4" style="--d:0"/><rect class="o-bit" x="34" y="38" width="4" height="4" style="--d:0"/><rect class="o-bit" x="38" y="38" width="4" height="4" style="--d:1"/><rect class="o-bit" x="42" y="38" width="4" height="4" style="--d:7"/><rect class="o-bit" x="46" y="38" width="4" height="4" style="--d:6"/><rect class="o-bit" x="50" y="38" width="4" height="4" style="--d:0"/><rect class="o-bit" x="34" y="42" width="4" height="4" style="--d:5"/><rect class="o-bit" x="38" y="42" width="4" height="4" style="--d:3"/><rect class="o-bit" x="46" y="42" width="4" height="4" style="--d:8"/><rect class="o-bit" x="50" y="42" width="4" height="4" style="--d:1"/><rect class="o-bit" x="34" y="46" width="4" height="4" style="--d:3"/><rect class="o-bit" x="46" y="46" width="4" height="4" style="--d:6"/><rect class="o-bit" x="26" y="50" width="4" height="4" style="--d:7"/><rect class="o-bit" x="34" y="50" width="4" height="4" style="--d:0"/><rect class="o-bit" x="50" y="50" width="4" height="4" style="--d:8"/></svg>
-                <span class="shelf-label">QR Codes</span>
-                <span class="shelf-desc">QR codes from any text or URL, with custom colours. Download as PNG or SVG.</span>
-            </a>
-        </div>
-        <div class="shelf-caption">
-            <p class="also-line">Also on this site: <a href="{{ '/diff.html' | relative_url }}">a diff checker</a>, <a href="{{ '/run.html' | relative_url }}">a four-week running plan</a>, and <a href="{{ '/vo2.html' | relative_url }}">a VO₂ calculator</a>.</p>
-            <p class="shelf-reading" aria-hidden="true"></p>
-        </div>
-        <script>
-        (function () {
-            var shelf = document.querySelector('.shelf');
-            var cap = document.querySelector('.shelf-caption');
-            var out = cap.querySelector('.shelf-reading');
-            function show(a) {
-                out.innerHTML = '<span class="shelf-kicker"></span><strong></strong> <span></span>';
-                out.children[0].textContent = a.dataset.kicker;
-                out.children[1].textContent = a.dataset.title;
-                out.children[2].textContent = a.querySelector('.shelf-desc').textContent;
-                cap.classList.add('is-reading');
-            }
-            function hide() { cap.classList.remove('is-reading'); }
-            shelf.querySelectorAll('.shelf-item').forEach(function (a) {
-                a.addEventListener('mouseenter', function () { show(a); });
-                a.addEventListener('focus', function () { show(a); });
-                a.addEventListener('blur', hide);
-            });
-            shelf.addEventListener('mouseleave', hide);
-        })();
-        </script>
+        <ul class="home-tools" role="list">
+            <li><a href="{{ '/wikiwalk.html' | relative_url }}">Wiki Walk</a><p>Find Wikipedia articles within a half-hour walk.</p></li>
+            <li><a href="{{ '/crane.html' | relative_url }}">Paper Crane</a><p>Fly an origami crane over a low-poly valley.</p></li>
+            <li><a href="{{ '/shtetl.html' | relative_url }}">The Shtetl</a><p>Explore a village where each building is one of my projects.</p></li>
+            <li><a href="{{ '/timeline.html' | relative_url }}">Tanach Timeline</a><p>People and places from the Torah on a timeline.</p></li>
+            <li><a href="{{ '/202.html' | relative_url }}">Route 202</a><p>Points of interest along U.S. Route 202.</p></li>
+            <li><a href="{{ '/qrcode.html' | relative_url }}">QR Codes</a><p>Create a QR code from text or a URL.</p></li>
+        </ul>
+        <ul class="home-other-tools" role="list">
+            <li><a href="{{ '/diff.html' | relative_url }}">Diff checker</a></li>
+            <li><a href="{{ '/run.html' | relative_url }}">Four-week running plan</a></li>
+            <li><a href="{{ '/vo2.html' | relative_url }}">VO₂ calculator</a></li>
+        </ul>
     </section>
 </div>
