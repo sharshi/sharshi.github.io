@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Nittel chess</title>
-<meta name="description" content="A chaotic chess variant for phones: normal chess plus a hand of kvitlach-style trick cards such as Hora, Kugel and L'chaim. Play the computer at three levels or pass the phone between two players. The clock runs from nightfall to midnight. Burgundy table, snowy rooftops and kings in fur hats. Also called crazy chess, card chess or chaos chess.">
+<meta name="description" content="A chaotic chess variant for phones: normal chess plus a hand of kvitlach-style trick cards such as Hora, Kugel and L'chaim. Play the computer at three levels or pass the phone between two players. The clock runs from nightfall to midnight. Ray-traced 3D board, snowy rooftops and kings in fur hats. Also called crazy chess, card chess or chaos chess.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Yeseva+One&display=swap">
 <style>
@@ -30,6 +30,8 @@ main{width:var(--sz);margin:0 auto;padding-bottom:8px}
 #board button:focus-visible{outline-offset:-3px}
 #board .go::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#1b4f73;box-shadow:0 0 0 2px #dff7ff;z-index:3}
 #board .go.full::after{inset:5%;background:none;border:4px solid #1b4f73}
+#gl{position:absolute;top:0;left:-8px;width:calc(100% + 16px);height:100%;display:none;touch-action:none;cursor:grab}
+.d3 #gl{display:block}.d3 #board{opacity:0}
 .pc{position:absolute;inset:3%;width:94%;height:94%;z-index:1;overflow:visible}
 .w{--f:#fffaf0;--s:#3b0d1c}.b{--f:#2b1a2e;--s:#ffe2c0}
 .tipsy{transform:rotate(24deg);opacity:.8}
@@ -74,10 +76,10 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0 0 6
 </header>
 <main>
 <div id="foe"><span></span><span></span></div>
-<div id="wrap"><div id="board"></div></div>
+<div id="wrap"><div id="board"></div><canvas id="gl" aria-hidden="true"></canvas></div>
 <div id="say" aria-live="polite"></div>
 <div id="hand"></div>
-<div class="row"><button id="undo">Undo</button><button id="how">Rules</button><button id="new">New game</button></div>
+<div class="row"><button id="undo">Undo</button><button id="how">Rules</button><button id="new">New</button><button id="dim" hidden>2D</button></div>
 </main>
 <dialog id="setup"><form method="dialog"><h2>New game</h2>
 <fieldset><legend>Opponent</legend><div class="opts" id="o1"></div></fieldset>
@@ -88,6 +90,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0 0 6
 <p>It is regular chess, checkmate and all. On your turn you may also play one card before you move. All hands are open, so watch what the other side is holding.</p>
 <p>The clock starts at 6:00 and each full round takes ten minutes. Everyone draws a card on every half hour, up to three in hand. If nobody is mated by midnight, the stronger army wins.</p>
 <p>Checkmate only counts if no card in your hand can save you.</p>
+<p>In 3D, drag to look around, pinch to zoom and double-tap to reset the view.</p>
 <ul></ul><button class="yes" id="gotit" style="width:100%">Back to the board</button></dialog>
 
 <script id="engine">
@@ -227,6 +230,212 @@ function pickCard(S,hand,level){const stuck=!legal(S).length;
     if(v>tv){tv=v;top={k,g}}}
   return top}
 </script>
+<script id="frag" type="x-shader">#version 300 es
+precision highp float;precision highp int;
+// Real ray tracing: walk the 8x8 grid cell by cell, march the one piece inside, then bounce.
+uniform vec2 res,shiftv;uniform vec3 eye,cu,cv,cw;uniform float lens,time;uniform int frame,rest,nd;
+uniform int B[64];uniform vec3 DP[12];uniform mat3 DM[12];uniform int DC[12];uniform vec4 flash;uniform float disco;
+out vec4 O;uint seed;
+float rnd(){seed=seed*747796405u+2891336453u;uint w=((seed>>((seed>>28)+4u))^seed)*277803737u;return float((w>>22)^w)/4294967296.;}
+float rb(vec2 q,float y,vec2 h,float r){vec2 d=abs(q-vec2(0,y))-h+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+float cone(vec2 q,float a,float b,float r0,float r1){float k=clamp((q.y-a)/(b-a),0.,1.);return max((q.x-mix(r0,r1,sqrt(k)))*.8,abs(q.y-(a+b)*.5)-(b-a)*.5);}
+float cap(vec3 p,vec3 a,vec3 b,float r0,float r1){vec3 e=b-a;float k=clamp(dot(p-a,e)/dot(e,e),0.,1.);return length(p-a-e*k)-mix(r0,r1,k);}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float fur(vec3 p,float y,float r){float a=atan(p.z,p.x);return min((rb(vec2(length(p.xz),p.y),y,vec2(r,.085),.08)+.008*sin(a*26.)*sin(p.y*50.+a*3.))*.75,length(p-vec3(0,y+.05,0))-r*.62);}
+const float HT[8]=float[8](0.,.86,1.08,1.25,.96,1.42,1.34,.46);
+vec3 turn(vec3 p,int c){float s=(c&8)!=0?-1.:1.;p.xz*=s;return vec3(p.x*.5+p.z*.866,p.y,-p.x*.866+p.z*.5);}
+float map(vec3 p,int c){int t=c&7;float r=length(p.xz),d;vec2 q=vec2(r,p.y);
+ if(t==7){d=max(cone(q,0.,.27,.27,.4),-(cone(q,.2,.4,.33,.36)));return min(d,(length(vec3(p.x,(p.y-.24)*2.,p.z))-.345)*.5);}
+ d=min(rb(q,.065,vec2(.325,.065),.04),rb(q,.165,vec2(.255,.045),.035));
+ if(t==1){d=min(d,min(cone(q,.18,.52,.2,.09),rb(q,.52,vec2(.165,.028),.025)));d=min(d,length(p-vec3(0,.68,0))-.165);}
+ else if(t==2){vec3 k=turn(p,c);k.x=abs(k.x);
+  float n=smin(cap(k,vec3(0,.24,.05),vec3(0,.8,.07),.19,.12),cap(k,vec3(0,.84,.02),vec3(0,.67,-.23),.13,.085),.1);
+  n=min(n,cap(k,vec3(.055,.9,.08),vec3(.07,1.04,.06),.045,.012));n=min(n,cap(k,vec3(0,.94,.12),vec3(0,.42,.24),.035,.05));
+  n=min(n,length(k-vec3(.105,.84,-.05))-.03);d=min(d,n*.9);}
+ else if(t==3){d=min(d,min(cone(q,.18,.74,.21,.09),rb(q,.74,vec2(.17,.03),.028)));
+  float h=(length(vec2(r,(p.y-.95)*.72))-.165)*.85;h=max(h,-max(abs(dot(p-vec3(.06,1.,0),vec3(.75,-.66,0)))-.022,-p.x-.02));d=min(d,min(h,length(p-vec3(0,1.195,0))-.045));}
+ else if(t==4){d=min(d,cone(q,.18,.66,.24,.17));float h=rb(q,.79,vec2(.25,.15),.03);h=max(h,-max(r-.16,.8-p.y));
+  float s=min(abs(p.x),min(abs(p.x*.5+p.z*.866),abs(p.x*.5-p.z*.866)));h=max(h,-max(s-.04,.83-p.y));d=min(d,h);}
+ else if(t==5){d=min(d,min(cone(q,.18,.98,.22,.09),rb(q,.95,vec2(.18,.03),.028)));d=min(d,cone(q,.98,1.24,.09,.225));
+  float a=atan(p.z,p.x),s=.7853982;a=mod(a+s*.5,s)-s*.5;d=min(d,length(vec3(r*cos(a)-.2,p.y-1.26,r*sin(a)))-.047);d=min(d,length(p-vec3(0,1.29,0))-.09);}
+ else{d=min(d,min(cone(q,.18,.82,.25,.14),rb(q,.8,vec2(.18,.03),.028)));d=min(d,length(p-vec3(0,.95,0))-.165);
+  vec3 k=p;k.z*=(c&8)!=0?1.:-1.;k.x=abs(k.x);d=min(d,cap(k,vec3(0,.88,.11),vec3(0,.62,.18),.12,.03)*.9);d=min(d,length(k-vec3(.06,.99,.145))-.026);d=min(d,fur(p,1.12,.275));}
+ if((c&16)!=0)d=min(d,fur(p,HT[t]+.02,.25));
+ return d;}
+float march(vec3 o,vec3 d,int c,float tm){float H=HT[c&7]+((c&16)!=0?.22:0.),a=max(dot(d.xz,d.xz),1e-6),b=dot(o.xz,d.xz),q=b*b-a*(dot(o.xz,o.xz)-.18);
+ if(q<0.)return -1.;q=sqrt(q);float dy=abs(d.y)<1e-5?1e-5:d.y,y0=-o.y/dy,y1=(H-o.y)/dy,t=max(max((-b-q)/a,min(y0,y1)),0.),e=min(min((-b+q)/a,max(y0,y1)),tm);
+ for(int i=0;i<52;i++){if(t>e)return -1.;float h=map(o+d*t,c);if(h<.0014)return t;t+=max(h*.92,.0015);}
+ return -1.;}
+float hT;int hC,hD,hK;vec3 hL;
+bool trace(vec3 o,vec3 d,float tm,bool any){hT=tm;hK=0;hD=-1;d+=vec3(equal(d,vec3(0)))*1e-5;vec3 iv=1./d;
+ vec3 a=-o*iv,b=(vec3(8,1.75,8)-o)*iv,mn=min(a,b),mx=max(a,b);float n=max(max(mn.x,mn.y),max(mn.z,0.)),f=min(mx.x,min(mx.y,mx.z));
+ if(n<f){vec3 p=o+d*(n+1e-4);ivec2 c=clamp(ivec2(floor(p.xz)),0,7),s=ivec2(sign(d.xz));vec2 tx=(vec2(c)+max(vec2(s),0.)-o.xz)*iv.xz,dt=abs(iv.xz);
+  for(int i=0;i<16;i++){int k=B[c.y*8+c.x];if((k&7)!=0){vec3 l=o-vec3(float(c.x)+.5,0,float(c.y)+.5);float t=march(l,d,k,hT);if(t>=0.){hT=t;hC=k;hK=1;hL=l+d*t;if(any)return true;break;}}
+   if(tx.x<tx.y){c.x+=s.x;if(tx.x>f)break;tx.x+=dt.x;}else{c.y+=s.y;if(tx.y>f)break;tx.y+=dt.y;}
+   if(c.x<0||c.y<0||c.x>7||c.y>7)break;}}
+ for(int i=0;i<nd;i++){vec3 l=o-DP[i];vec3 m=l+vec3(DM[i][0].y,DM[i][1].y,DM[i][2].y)*-.65;float bb=dot(m,d);if(bb*bb-dot(m,m)+.8<0.)continue;
+  vec3 lo=DM[i]*l,ld=DM[i]*d;float t=march(lo,ld,DC[i],hT);if(t>=0.){hT=t;hC=DC[i];hK=1;hD=i;hL=lo+ld*t;if(any)return true;}}
+ if(any)return false;
+ a=(vec3(-.4,-.4,-.4)-o)*iv;b=(vec3(8.4,0,8.4)-o)*iv;mn=min(a,b);mx=max(a,b);n=max(max(mn.x,mn.y),mn.z);f=min(mx.x,min(mx.y,mx.z));
+ if(n<f&&n>0.&&n<hT){hT=n;hK=2;}
+ float t=(-.4-o.y)*iv.y;if(t>0.&&t<hT){hT=t;hK=3;}
+ return hK>0;}
+vec3 env(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.30,.13,.24),vec3(.05,.07,.22),sqrt(y));
+ float m=dot(d,normalize(vec3(.45,.6,-.66)));c+=vec3(3.2,2.9,2.1)*smoothstep(.975,.982,m)+vec3(.35,.3,.4)*pow(max(m,0.),12.);
+ vec2 w=d.xz/(y+.12);if(w.x<-.5&&w.x>-1.7&&abs(w.y)<.62&&abs(w.x+1.1)>.05&&abs(w.y)>.05)c+=vec3(3.4,1.9,.75);
+ vec3 g=floor(d*46.);float h=fract(sin(dot(g,vec3(12.98,78.23,37.7)))*43758.5);c+=step(.988,h)*1.4*y;
+ return c;}
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+void mat(vec3 p,int c,out vec3 al,out float rf,out float metal){int t=c&7;bool bl=(c&8)!=0;metal=0.;float r=length(p.xz);
+ if(t==7){bool top=p.y>.262||r<.32&&p.y>.2;al=top?mix(vec3(.62,.25,.05),vec3(.3,.09,.02),smoothstep(-.2,.7,sin(p.x*41.+sin(p.z*23.)*2.)*sin(p.z*37.))):vec3(.03,.18,.42);rf=top?.03:.2;return;}
+ al=bl?vec3(.028,.014,.04):vec3(.86,.80,.70);rf=bl?.13:.09;
+ vec3 gold=vec3(1.,.62,.2);
+ if(p.y>.125&&p.y<.205||t==5&&(p.y>1.235)||t==3&&p.y>1.15){al=gold;metal=1.;}
+ if(t==6&&p.y>.8){vec3 k=p;k.z*=bl?1.:-1.;k.x=abs(k.x);if(p.y>1.03&&r>.13||p.y>1.1){al=p.y>1.21?vec3(.015):vec3(.23,.09,.035)*(.75+.5*sin(atan(p.z,p.x)*26.));rf=.01;return;}
+  al=length(k-vec3(.06,.99,.145))<.034?vec3(.01):k.z>.09&&p.y<.955?(bl?vec3(.12,.04,.02):vec3(.9)):vec3(.78,.42,.27);rf=.03;return;}
+ if(t==6&&p.y>.58&&p.z*(bl?1.:-1.)>.145){al=bl?vec3(.12,.04,.02):vec3(.9);rf=.02;}
+ if(t==2){vec3 k=turn(p,c);k.x=abs(k.x);if(length(k-vec3(.105,.84,-.05))<.036){al=bl?gold:vec3(.01);}else if(k.z>.16&&p.y>.3){al=gold;metal=1.;}}
+ if((c&16)!=0&&p.y>HT[t]-.07&&(r>.17||p.y>HT[t]+.05)){al=p.y>HT[t]+.11?vec3(.015):vec3(.23,.09,.035);rf=.01;metal=0.;}}
+void main(){seed=uint(gl_FragCoord.x)*1973u+uint(gl_FragCoord.y)*9277u+uint(frame)*26699u+1u;rnd();
+ vec2 j=rest==1?vec2(rnd(),rnd()):vec2(.5);vec2 q=((floor(gl_FragCoord.xy)+j)*2.-res)/res.y+shiftv;
+ vec3 o=eye,d=normalize(cu*q.x+cv*q.y+cw*lens),col=vec3(0),th=vec3(1);float fade=0.;
+ const vec3 BG=vec3(74,16,36)/255.;
+ for(int b=0;b<(rest==1?4:3);b++){
+  if(!trace(o,d,80.,false)){col+=th*env(d);break;}
+  vec3 P=o+d*hT,N,al,em=vec3(0);float rf,metal=0.;int kind=hK;
+  if(kind==1){int c=hC;vec2 e=vec2(1,-1)*.0012;vec3 l=hL;N=normalize(e.xyy*map(l+e.xyy,c)+e.yyx*map(l+e.yyx,c)+e.yxy*map(l+e.yxy,c)+e.xxx*map(l+e.xxx,c));mat(l,c,al,rf,metal);if(hD>=0)N=N*DM[hD];}
+  else if(kind==2){vec3 g=abs(P-vec3(4,-.2,4))/vec3(4.4,.2,4.4);N=g.y>.999?vec3(0,sign(P.y+.2),0):g.x>g.z?vec3(sign(P.x-4.),0,0):vec3(0,0,sign(P.z-4.));rf=.07;
+   if(N.y>.5&&P.x>0.&&P.z>0.&&P.x<8.&&P.z<8.){ivec2 c=ivec2(P.xz);int k=B[c.y*8+c.x];vec2 f=fract(P.xz)-.5;float r=length(f);
+    float v=sin(P.x*5.+3.*sin(P.z*2.7+float(c.x*3+c.y))+2.*sin(P.z*9.));v=pow(abs(v),12.);
+    al=((c.x+c.y)&1)==1?lin(vec3(.64,.17,.17))*(1.-.3*v):lin(vec3(.93,.76,.57))*(1.-.18*v);
+    if((k&32)!=0)al=mix(al,vec3(.95,.62,.05),.55);if((k&64)!=0)al=mix(al,vec3(.1,.65,1.),.75);
+    if((k&128)!=0){al=mix(al,vec3(1,.01,.03),.6);em+=vec3(1.,.02,.05)*smoothstep(.2,.7,r);}
+    if((k&256)!=0){bool ring=(k&512)!=0;float s=ring?abs(r-.415)-.045:r-.15;if(s<0.){al=vec3(0);em+=vec3(.08,.75,1.6);}else if(s<.03)al*=.15;}
+    if((k&1024)!=0&&max(abs(f.x),abs(f.y))>.44)em+=vec3(.2,1.,1.6);
+   }else{al=vec3(.10,.012,.03);float g2=min(min(abs(P.x),abs(P.x-8.)),min(abs(P.z),abs(P.z-8.)));if(N.y>.5&&g2>.13&&g2<.2&&P.x>-.21&&P.z>-.21&&P.x<8.21&&P.z<8.21){al=vec3(1.,.62,.2);metal=1.;}}}
+  else{N=vec3(0,1,0);al=lin(BG)*1.0;rf=0.;if(b==0){vec2 e=max(abs(P.xz-4.)-4.4,0.);fade=smoothstep(.1,2.6,length(e));vec2 sc=abs(gl_FragCoord.xy/res*2.-1.);fade=max(fade,smoothstep(.78,1.,max(sc.x,sc.y)));if(fade>=1.)break;}}
+  vec3 S=P+N*.007,L=normalize(vec3(-.55,1.,.32)+(rest==1?(vec3(rnd(),rnd(),rnd())-.5)*.22:vec3(0)));
+  float ao=.82;vec3 lit=vec3(0);
+  for(int k=0;k<(rest==1&&b==0?2:1);k++){vec3 l=L;float tm=20.;
+   if(k==1){float z=rnd()*2.-1.,a=rnd()*6.2831853;l=normalize(N*1.001+vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z));tm=1.1;}
+   float nl=dot(N,l);bool sh=nl<=0.||trace(S,l,tm,true);
+   if(k==0){if(!sh)lit+=vec3(2.05,1.75,1.4)*nl;}else ao=sh?.42:1.02;}
+  lit+=ao*mix(vec3(.26,.15,.18),vec3(.36,.35,.5),N.y*.5+.5);
+  vec3 F=flash.xyz-P;float fd=dot(F,F);F/=sqrt(fd);vec3 fc=disco>=0.?.5+.5*cos(6.2831853*(vec3(0,.33,.67)+disco)):vec3(1.,.85,.6);
+  if(disco>=0.){float a=atan(P.z-4.,P.x-4.);fc=.5+.5*cos(a*3.+time*7.+vec3(0,2.1,4.2));}
+  lit+=fc*fc*flash.w*max(dot(N,F),0.)/(1.+fd*.06);
+  float fr=pow(1.-max(dot(N,-d),0.),5.);
+  vec3 H=normalize(L-d);if(metal<.5)col+=th*rf*pow(max(dot(N,H),0.),90.)*(lit.x>1.?6.:0.);
+  col+=th*(al*lit*(1.-metal*.72)*(1.-rf)+em);
+  vec3 R=metal>.5?al*.72:vec3(rf+(rf>.04?.28:0.)*fr);th*=R;if(max(th.x,max(th.y,th.z))<.02)break;
+  o=S;d=reflect(d,N);if(rest==1&&metal>.5)d=normalize(d+(vec3(rnd(),rnd(),rnd())-.5)*.06);}
+ col=pow(1.-exp(-col*1.05),vec3(1./2.2));O=vec4(mix(col,BG,fade),1);}
+</script>
+<script id="rt">
+// The ray-traced board. Falls back to the flat board whenever WebGL2 is missing or too slow.
+const R3=(()=>{
+const N=64,HT=[0,.86,1.08,1.25,.96,1.42,1.34,.46],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cv,gl,prog,blit,U={},tex,fbo,W=0,H=0,ready=false,on=true,deep=false,raf=0,n=0,px=300000,lastT=0,warm=0,cb=()=>{};
+let codes=Array(64).fill(0),prev=null,anims=[],yaw=0,yawTo=0,orbit=0,tilt=1.1,zoom=1,fl=null,spin=null,shake=0,cam=null;
+const ease=x=>x<.5?4*x*x*x:1-((-2*x+2)**3)/2;
+function init(canvas,onchange){cv=canvas;cb=onchange;
+  gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return cb();
+  deep=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+  const par=gl.getExtension('KHR_parallel_shader_compile');
+  const mk=(vs,fs)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);p[t]=h}gl.linkProgram(p);return p};
+  const vs='#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0,1);}';
+  prog=mk(vs,document.getElementById('frag').textContent.trim());
+  blit=mk(vs,'#version 300 es\nprecision highp float;uniform sampler2D t;out vec4 o;void main(){o=vec4(texelFetch(t,ivec2(gl_FragCoord.xy),0).rgb,1);}');
+  const check=()=>{if(gl.isContextLost())return;if(par&&!gl.getProgramParameter(prog,par.COMPLETION_STATUS_KHR))return setTimeout(check,60);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)||!gl.getProgramParameter(blit,gl.LINK_STATUS)){console.warn('Ray tracer:',gl.getShaderInfoLog(prog[gl.FRAGMENT_SHADER])||gl.getProgramInfoLog(prog));gl=null;return cb()}
+    U={};for(const k of ['res','shiftv','eye','cu','cv','cw','lens','time','frame','rest','nd','B','DP','DM','DC','flash','disco'])U[k]=gl.getUniformLocation(prog,k);
+    tex=gl.createTexture();fbo=gl.createFramebuffer();W=H=0;gl.bindVertexArray(gl.createVertexArray());
+    const t=performance.now();draw(t,false,60000);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+    if(performance.now()-t>900){on=false}
+    ready=true;cb();kick()};
+  setTimeout(check,30)}
+function size(area){const b=cv.getBoundingClientRect(),w=b.width||300,h=b.height||300,d=Math.min(devicePixelRatio||1,2.5,Math.sqrt(area/(w*h)));
+  const x=Math.max(16,Math.round(w*d)),y=Math.max(16,Math.round(h*d));if(x===W&&y===H)return;W=cv.width=x;H=cv.height=y;n=0;
+  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,deep?gl.RGBA16F:gl.RGBA8,W,H,0,gl.RGBA,deep?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0)}
+function camera(t){let a=yaw+orbit;if(spin){const k=(t-spin)/2300;if(k>=1)spin=null;else a+=ease(k)*Math.PI*2}
+  const lens=4.2,asp=(W||1)/(H||1),ce=Math.cos(tilt),se=Math.sin(tilt),w=[-Math.sin(a)*ce,-se,-Math.cos(a)*ce],u=[Math.cos(a),0,-Math.sin(a)];
+  const v=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]].map(x=>-x).map(x=>-x),dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  if(v[1]<0)for(let i=0;i<3;i++)v[i]=-v[i];
+  const pts=[];for(const x of [-.4,8.4])for(const z of [-.4,8.4])pts.push([x-4,-.4,z-4],[x-4,.75,z-4]);
+  let D=14,s=[0,0];for(;D<90;D+=.2){let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){const z=dot(p,w)+D,x=dot(p,u)*lens/z,y=dot(p,v)*lens/z;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    s=[(x0+x1)/2,(y0+y1)/2];if(x1-x0<1.97*asp&&y1-y0<1.97)break}
+  D/=zoom;if(shake>t){const k=(shake-t)/500*.06;s=[s[0]+Math.sin(t*.09)*k,s[1]+Math.cos(t*.13)*k]}
+  return cam={eye:[4-w[0]*D,-w[1]*D,4-w[2]*D],u,v,w,lens,s,asp}}
+function dynamics(t){const st=codes.slice(),out=[];
+  anims=anims.filter(a=>t<a.t0+a.dur||a.hold);
+  for(const a of anims){const k=Math.max(0,Math.min(1,(t-a.t0)/a.dur)),e=ease(k),X=q=>(q&7)+.5,Z=q=>(q>>3)+.5;let x=X(a.to),z=Z(a.to),y=0,rx=0,rz=0;
+    if(a.k==='move'){x=X(a.from)+(x-X(a.from))*e;z=Z(a.from)+(z-Z(a.from))*e;y=Math.sin(e*Math.PI)*a.h}
+    else if(a.k==='fling'){y=k*7-k*k*3;x+=a.vx*k*3;z+=a.vz*k*3;rx=k*11;rz=k*8}
+    else if(a.k==='drop'){const b=Math.min(1,k*1.8);y=5*(1-b*b)+(b===1?Math.abs(Math.sin((k-.555)*7.06))*.45*(1-k):0)}
+    else if(a.k==='grow'){y=Math.sin(k*Math.PI)*.9;rz=k*Math.PI*2}
+    else if(a.k==='tipsy'){rz=.2+Math.sin(k*20)*.24*(1-k);rx=Math.cos(k*17)*.2*(1-k)}
+    else if(a.k==='fall'){rz=1.42*(1-Math.abs(Math.cos(Math.min(1,k*1.1)*Math.PI*1.5))*(1-k));y=.3*Math.sin(Math.min(rz,1.57))}
+    else if(a.k==='lift')y=.2*e;
+    const c=a.k==='fling'?a.code:st[a.to]&31;if(a.k!=='fling')a.hide=1;
+    if(out.length<12)out.push({c,x,y,z,rx,rz,q:a.k==='fling'?-1:a.to})}
+  for(const o of out)if(o.q>=0)st[o.q]&=~31;
+  return[st,out]}
+const moving=t=>anims.some(a=>t<a.t0+a.dur)||spin||shake>t||(fl&&t<fl.t0+fl.dur)||Math.abs(yawTo-yaw)>.002;
+function draw(t,rest,area){size(area);const c=camera(t),[st,dy]=dynamics(t);
+  gl.useProgram(prog);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,W,H);
+  gl.uniform2f(U.res,W,H);gl.uniform2fv(U.shiftv,c.s);gl.uniform3fv(U.eye,c.eye);gl.uniform3fv(U.cu,c.u);gl.uniform3fv(U.cv,c.v);gl.uniform3fv(U.cw,c.w);gl.uniform1f(U.lens,c.lens);
+  gl.uniform1f(U.time,(t/1000)%1000);gl.uniform1i(U.frame,n);gl.uniform1i(U.rest,rest?1:0);gl.uniform1iv(U.B,new Int32Array(st));gl.uniform1i(U.nd,dy.length);
+  if(dy.length){gl.uniform3fv(U.DP,new Float32Array(dy.flatMap(o=>[o.x,o.y,o.z])));gl.uniform1iv(U.DC,new Int32Array(dy.map(o=>o.c)));
+    gl.uniformMatrix3fv(U.DM,false,new Float32Array(dy.flatMap(o=>{const a=Math.cos(o.rx),b=Math.sin(o.rx),p=Math.cos(o.rz),q=Math.sin(o.rz);return[p,-q,0,a*q,a*p,-b,b*q,b*p,a]})))}
+  const k=fl?Math.max(0,1-(t-fl.t0)/fl.dur):0;gl.uniform4f(U.flash,fl?(fl.q&7)+.5:4,2.6,fl?(fl.q>>3)+.5:4,fl&&k>0?Math.sin(k*Math.PI)*fl.p:0);gl.uniform1f(U.disco,fl?.disco?0:-1);
+  if(rest&&n>0){gl.enable(gl.BLEND);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.blendColor(0,0,0,1/(n+1))}else gl.disable(gl.BLEND);
+  gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(blit);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.drawArrays(gl.TRIANGLES,0,3)}
+function loop(t){raf=0;if(!ready||!on||!gl)return;const dt=t-lastT;lastT=t;
+  if(Math.abs(yawTo-yaw)>.002)yaw=still?yawTo:yaw+(yawTo-yaw)*Math.min(1,dt/170);else yaw=yawTo;
+  if(moving(t)||drag){n=0;if(++warm>3&&dt<400){if(dt>30)px=Math.max(45000,px*.88);else if(dt<19)px=Math.min(900000,px*1.03)}
+    draw(t,false,px);kick()}
+  else{warm=0;if(fl&&t>fl.t0+fl.dur)fl=null;const max=deep?N:8;draw(t,true,Math.min(px*2.4,1600000));if(++n<max)kick()}}
+function kick(reset){if(reset)n=0;if(!raf&&ready&&on){raf=requestAnimationFrame(loop)}}
+// Called with every board render: works out what moved, was taken or appeared.
+function sync(next,o){const t=performance.now(),dur=still?1:460;const old=prev;codes=next;const live=q=>next[q]&7;
+  anims=anims.filter(a=>a.k==='fling'||live(a.to)&&a.k!=='lift'&&!(a.k==='tipsy'&&!o.tipsy.includes(a.to))&&!(a.k==='fall'&&!o.fallen)&&!(old&&(old[a.to]&15)!==(next[a.to]&15)));
+  const add=a=>{anims=anims.filter(x=>x.k==='fling'||x.to!==a.to);anims.push({t0:t,dur,...a})};
+  if(old&&!still){const tos=new Map(o.moved.map(m=>[m[1],m[0]])),froms=new Set(o.moved.map(m=>m[0]));
+    for(const [f,q] of o.moved)add({k:'move',from:f,to:q,h:(next[q]&7)===2?1.5:o.moved.length>2?.7:.45,dur:o.moved.length>2?1100:dur});
+    if(o.moved.length)for(let q=0;q<64;q++){const c=old[q]&15;if(c&&(c&7)<7&&!froms.has(q)&&(!(next[q]&7)||tos.has(q))){anims.push({k:'fling',to:q,code:old[q]&31,vx:Math.random()*2-1,vz:Math.random()*2-1,t0:t+250,dur:900});shake=t+750;fl={q,t0:t+200,dur:500,p:7}}}
+    for(let q=0;q<64;q++){if((next[q]&7)===7&&(old[q]&7)!==7&&!tos.has(q))add({k:'drop',to:q,dur:900});
+      else if(!tos.has(q)&&(old[q]&7)===1&&(next[q]&7)===2)add({k:'grow',to:q,dur:900})}}
+  for(const q of o.tipsy)if(!anims.some(a=>a.to===q&&a.k!=='fling'))add({k:'tipsy',to:q,hold:1,dur:still?1:2600});
+  if(o.fallen!=null&&!anims.some(a=>a.k==='fall'))add({k:'fall',to:o.fallen,hold:1,t0:t+600,dur:still?1:1300});
+  if(o.sel!=null&&!anims.some(a=>a.to===o.sel))add({k:'lift',to:o.sel,hold:1,dur:160});
+  prev=next;const y=o.flip?Math.PI:0;if(y!==yawTo){yawTo=y;orbit=0;if(!old)yaw=y}
+  kick(true)}
+function mark(q){codes=codes.map((c,i)=>i===q?c|1024:c&~1024);prev=codes;kick(true)}
+function card(k,q){if(still)return;const t=performance.now();fl={q:q??27,t0:t,dur:k==='hora'?2400:1300,p:k==='hora'?9:6,disco:k==='hora'||k==='jump'};if(k==='hora')spin=t;if(k==='coffee')shake=t+900;kick(true)}
+function party(){if(!still){const t=performance.now();fl={q:27,t0:t,dur:3500,p:9,disco:true};spin=t+700;kick(true)}}
+// Tap to square. Tall pieces hide the square behind, so report the piece hit and the ground hit.
+function pick(x,y){const b=cv.getBoundingClientRect(),c=cam;if(!c)return[-1,-1];const X=((x-b.left)/b.width*2-1)*c.asp+c.s[0],Y=1-(y-b.top)/b.height*2+c.s[1],d=[0,1,2].map(i=>c.u[i]*X+c.v[i]*Y+c.w[i]*c.lens);
+  const t=-c.eye[1]/d[1],gx=c.eye[0]+d[0]*t,gz=c.eye[2]+d[2]*t,g=gx>=0&&gz>=0&&gx<8&&gz<8?(gz|0)*8+(gx|0):-1;let bt=1e9,p=-1;
+  for(let q=0;q<64;q++){const h=HT[codes[q]&7];if(!h)continue;for(let y2=.1;y2<h;y2+=.07){const s=(y2-c.eye[1])/d[1],r=Math.hypot(c.eye[0]+d[0]*s-(q&7)-.5,c.eye[2]+d[2]*s-(q>>3)-.5);if(r<.25&&s<bt){bt=s;p=q}}}
+  return[p,g]}
+let drag=null;const pts=new Map();
+function controls(tap){let sx,sy,o0,t0,z0,d0,far;
+  const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){[sx,sy,o0,t0,far]=[e.clientX,e.clientY,orbit,tilt,false]}else if(pts.size===2){d0=dist();z0=zoom;far=true}};
+  cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size>1){zoom=Math.max(.7,Math.min(2.2,z0*dist()/d0));drag=1}
+    else{const x=e.clientX-sx,y=e.clientY-sy;if(!far&&Math.hypot(x,y)<12)return;if(!far){far=true;sx=e.clientX;sy=e.clientY;return}drag=1;orbit=o0-x*.008;tilt=Math.max(.35,Math.min(1.5,t0+y*.006))}kick()};
+  const up=e=>{if(!pts.delete(e.pointerId))return;if(pts.size===1){[[sx,sy]]=[...pts.values()];o0=orbit;t0=tilt}if(!pts.size){drag=null;if(!far&&e.type==='pointerup')tap(...pick(e.clientX,e.clientY));kick(true)}};
+  cv.onpointerup=cv.onpointercancel=up;
+  cv.onwheel=e=>{if(!e.ctrlKey)return;e.preventDefault();zoom=Math.max(.7,Math.min(2.2,zoom*Math.exp(-e.deltaY*.01)));kick(true)};
+  cv.ondblclick=()=>{orbit=0;tilt=1.1;zoom=1;kick(true)};
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;cb()});cv.addEventListener('webglcontextrestored',()=>init(cv,cb));
+  const ro=new ResizeObserver(()=>kick(true));ro.observe(cv)}
+return{init,sync,mark,card,party,controls,pick,get active(){return ready&&on},get able(){return ready},set on(v){on=v;cb();kick(true)},get on(){return on},stats:()=>({W,H,px,n,deep,cam})}})();
+</script>
 <script>
 {
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -251,7 +460,7 @@ $('defs').innerHTML=Object.entries(art).map(([k,v])=>`<symbol id="${k}" viewBox=
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true"><use href="#${k}"/></svg>`;
 const NAME=['','pawn','knight','bishop','rook','queen','king'],SIDE=['White','Black'],sqn=i=>'abcdefgh'[i&7]+(8-(i>>3));
 const KEYS=Object.keys(CARDS),deal=()=>KEYS[Math.random()*KEYS.length|0];
-let G,sel=null,arm=null,busy=false,epoch=0;
+let kb=-1,shown=[],G,sel=null,arm=null,busy=false,epoch=0;
 const human=()=>G.level===0||G.S.turn===G.me;
 const who=c=>G.level===0?SIDE[c]:c===G.me?'You':'Computer';
 function start(level,me){epoch++;busy=false;sel=arm=null;const h=[[],[]];for(const x of h)while(x.length<2){const k=deal();if(!x.includes(k))x.push(k)}
@@ -272,6 +481,9 @@ function render(moved=[]){const S=G.S,flip=G.level===0?S.turn===1&&!G.over:G.me=
   if(!still)for(const [f,t] of moved){const el=$('board').querySelector(`[data-i="${t}"] .pc`);if(!el)continue;
     const k=flip?-1:1,s=$('board').clientWidth/8,dx=((f&7)-(t&7))*k*s,dy=((f>>3)-(t>>3))*k*s;
     el.parentNode.style.zIndex=5;el.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:260,easing:'ease-out'}).onfinish=()=>{if(el.parentNode)el.parentNode.style.zIndex=''}}
+  R3.sync([...Array(64).keys()].map(i=>{const p=S.b[i],kg=S.kug[i]>S.ply;return (kg?7:p)|(p&&S.hat[i]>S.ply?16:0)|(G.last.includes(i)?32:0)|(i===sel||arm?.g.includes(i)?64:0)|(i===chk?128:0)|(opts.includes(i)?256:0)|(p||kg?512:0)|(i===kb?1024:0)}),
+    {moved,flip,sel,tipsy:S.tip.flatMap((x,i)=>x>S.ply&&S.b[i]?[i]:[]),fallen:/^Checkmate/.test(G.over)?S.b.indexOf(6+8*S.turn):null});
+  shown=opts;
   const mins=Math.min(S.ply*5,360),h=6+(mins/60|0);$('time').textContent=`${h}:${String(mins%60).padStart(2,'0')}`;
   const x=S.ply/MIDNIGHT;$('moon').setAttribute('transform',`translate(${250+x*290} ${88-Math.sin(x*Math.PI/2)*46})`);
   const near=G.level===0?(G.over?0:S.turn):G.me,far=near^1,[f1,f2]=$('foe').children,d=(material(S,near)-material(S,far))/100;
@@ -286,20 +498,20 @@ function render(moved=[]){const S=G.S,flip=G.level===0?S.turn===1&&!G.over:G.me=
   else{const m=legal(S).length;t=[G.note,!m?'Checkmate, unless a card saves you. Play one!':chk>=0?`${G.level?'You are':SIDE[S.turn]+' is'} in check.`:G.again?'Coffee! Move again.':G.level?(G.carded?'Now make your move.':'Your move.'):`${SIDE[S.turn]} to move.`].filter(Boolean).join(' ')}
   $('say').innerHTML=`<span></span>${b}`;$('say').firstChild.textContent=t;
   $('undo').disabled=!G.hist.length||busy}
-function pop(k,c){const e=document.createElement('div');e.className='pop';e.innerHTML=ic(k)+`<b>${CARDS[k].n}</b>${G.level===0?SIDE[c]:c===G.me?'You play it':'The computer plays it'}`;$('wrap').append(e);setTimeout(()=>e.remove(),1700)}
+function pop(k,c,q){R3.card(k,q);const e=document.createElement('div');e.className='pop';e.innerHTML=ic(k)+`<b>${CARDS[k].n}</b>${G.level===0?SIDE[c]:c===G.me?'You play it':'The computer plays it'}`;$('wrap').append(e);setTimeout(()=>e.remove(),1700)}
 function remember(){G.hist.push(snap());if(G.hist.length>60)G.hist.shift()}
 function turnOver(moved){const S=G.S;G.carded=false;G.again=false;
   if(S.ply>=MIDNIGHT&&legal(S).length){const d=material(S,0)-material(S,1);G.over=d?`Midnight! ${G.level===0?SIDE[d>0?0:1]+' wins':(d>0?0:1)===G.me?'You win':'The computer wins'} with the stronger army.`:'Midnight, and the armies are equal. A draw.'}
   else{if(S.ply%6===0)for(const h of G.hands)if(h.length<3)h.push(deal());
     if(!legal(S).length&&!canEscape(S,G.hands[S.turn]))G.over=inCheck(S)?`Checkmate! ${G.level===0?SIDE[S.turn^1]+' wins.':S.turn===G.me?'The computer wins.':'You win.'}`:'Stalemate. A draw.'}
-  render(moved);save();go()}
+  render(moved);if(/^Checkmate/.test(G.over))R3.party();save();go()}
 function doMove(m){const S=G.S,mv=[[m.f,m.t]];if(m.rk!=null)mv.push([m.rk,m.rt]);
   const c=S.turn,p=S.b[m.f],cap=S.b[m.t]||(m.ep&&S.b[m.ep]);make(S,m);G.last=[m.f,m.t];sel=null;
   G.note=c!==G.me&&G.level?`Computer: ${NAME[p&7]} ${cap?'takes '+NAME[cap&7]+' on':'to'} ${sqn(m.t)}.`:'';
   if(G.coffee){G.coffee=false;S.turn^=1;S.ply--;S.ep=-1;if(legal(S).length){G.again=true;render(mv);save();return}S.turn^=1;S.ply++}
   turnOver(mv)}
 function doCard(i,g){const c=G.S.turn,k=G.hands[c].splice(i,1)[0],r=applyCard(G.S,k,g);
-  G.S=r.S;G.carded=true;if(k==='coffee')G.coffee=true;arm=null;sel=null;G.last=k==='jump'?[...g]:g.slice();G.note=`${who(c)} played ${CARDS[k].n}.`;pop(k,c);
+  G.S=r.S;G.carded=true;if(k==='coffee')G.coffee=true;arm=null;sel=null;G.last=k==='jump'?[...g]:g.slice();G.note=`${who(c)} played ${CARDS[k].n}.`;pop(k,c,g[0]);
   if(k==='jump')turnOver(r.mv);else{render(r.mv);save()}}
 const wait=t=>new Promise(r=>setTimeout(r,t));
 async function go(){if(G.over||human())return;const my=++epoch,ok=()=>my===epoch;busy=true;render0();
@@ -336,5 +548,14 @@ function boot(d){let s=d?.g;if(!s)try{s=JSON.parse(localStorage.getItem('nittel1
   if(s?.S?.b?.length===64){G=s;render();go()}else start(2,0)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:{...G,hist:G.hist.slice(-8)}}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+let flat=false;try{flat=localStorage.getItem('nittel2d')==='1'}catch(e){}
+const look=()=>{$('wrap').className=R3.active?'d3':'';$('dim').hidden=!R3.able;$('dim').textContent=R3.on?'2D':'3D'};
+if(flat)R3.on=false;
+$('dim').onclick=()=>{R3.on=!R3.on;look();try{localStorage.setItem('nittel2d',R3.on?'0':'1')}catch(e){}};
+R3.init($('gl'),look);
+// A tap on a tall piece may mean the square behind it: prefer whichever one is a legal choice.
+R3.controls((p,g)=>{const i=shown.includes(p)?p:shown.includes(g)?g:p>=0&&isMine(G.S,p)?p:g>=0?g:p;if(i>=0)$('board').querySelector(`[data-i="${i}"]`).click()});
+$('board').addEventListener('focusin',e=>{kb=e.target.matches(':focus-visible')?+e.target.dataset.i:-1;if(R3.active&&!busy)queueMicrotask(()=>R3.mark(kb))});
+$('board').addEventListener('focusout',()=>{kb=-1;R3.mark(-1)});
 }
 </script></body></html>
