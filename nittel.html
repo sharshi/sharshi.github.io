@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nittel chess</title>
+<meta name="description" content="A chaotic chess variant for phones: normal chess plus a hand of kvitlach-style trick cards such as Hora, Kugel and L'chaim. Play the computer at three levels or pass the phone between two players. The clock runs from nightfall to midnight. Burgundy table, snowy rooftops and kings in fur hats. Also called crazy chess, card chess or chaos chess.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Yeseva+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4a1024;--deep:#320817;--ink:#fff0df;--lt:#f4cfa6;--dk:#bd5745;--ice:#8fe4ff;--card:#fff3dc;--cink:#3b0d1c;
+--sz:min(100vw - 16px,max(296px,100dvh - 322px),680px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+header{position:relative;flex:1 0 82px;max-height:210px;overflow:hidden;background:linear-gradient(#26305f,#7b4a7d)}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header div{position:relative;width:var(--sz);margin:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:baseline;text-shadow:0 1px 6px #1b1238}
+h1{font:400 clamp(27px,7vw,38px)/1.05 "Yeseva One",Georgia,serif;margin:0}
+#time{font:400 24px/1 "Yeseva One",Georgia,serif}
+main{width:var(--sz);margin:0 auto;padding-bottom:8px}
+#foe{min-height:32px;padding:6px 0;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+#foe span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wrap{position:relative}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 0 0 4px var(--deep),0 12px 24px #0006;user-select:none;-webkit-user-select:none}
+#board button{position:relative;aspect-ratio:1;background:var(--lt)}
+#board .d{background:var(--dk)}
+#board .last{box-shadow:inset 0 0 0 40px #ffe45c66}
+#board .sel{box-shadow:inset 0 0 0 40px #8fe4ffb0}
+#board .chk{box-shadow:inset 0 0 0 5px #ff1744,inset 0 0 0 40px #ff174466}
+#board button:focus-visible{outline-offset:-3px}
+#board .go::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#1b4f73;box-shadow:0 0 0 2px #dff7ff;z-index:3}
+#board .go.full::after{inset:5%;background:none;border:4px solid #1b4f73}
+.pc{position:absolute;inset:3%;width:94%;height:94%;z-index:1;overflow:visible}
+.w{--f:#fffaf0;--s:#3b0d1c}.b{--f:#2b1a2e;--s:#ffe2c0}
+.tipsy{transform:rotate(24deg);opacity:.8}
+.tag{position:absolute;right:2px;top:2px;width:42%;height:42%;z-index:2}
+.pop{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:9;pointer-events:none;width:170px;padding:14px;border-radius:14px;background:var(--card);color:var(--cink);text-align:center;box-shadow:0 14px 40px #000a;animation:pop 1.7s both}
+.pop svg{width:96px;height:96px}.pop b{display:block;font:400 22px/1.1 "Yeseva One",serif}
+@keyframes pop{0%{transform:scale(.3) rotate(-25deg);opacity:0}15%,80%{transform:none;opacity:1}100%{transform:scale(.8);opacity:0}}
+#say{min-height:58px;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;font-size:15px;line-height:1.3}
+#say button,.row button,dialog button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--deep);font-weight:500;flex:none}
+#say button.yes,dialog .yes{background:var(--ice);color:#0c2a3a}
+#hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:88px}
+#hand button,#hand i{border-radius:10px;background:var(--card);color:var(--cink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:14px;line-height:1.1;box-shadow:0 3px 0 #d9a878}
+#hand svg{width:50px;height:50px}
+#hand .on{background:var(--ice);transform:translateY(-5px)}
+#hand button:disabled{opacity:.5;cursor:default}
+#hand i{background:none;box-shadow:inset 0 0 0 2px #ffffff2b;color:#ffffffa6;font-style:normal;font-weight:400;font-size:13px;text-align:center;padding:6px}
+.row{display:flex;gap:8px;padding-top:10px}.row button{flex:1;padding:0 6px}.row button:disabled{opacity:.45}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--cink);width:min(94vw,460px);max-height:88dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:#1d0410c4}
+dialog h2{font:400 28px/1.1 "Yeseva One",serif;margin:0 0 10px}
+dialog p{margin:0 0 12px}
+dialog button{background:#f1d3ab;color:var(--cink)}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.opts label{position:relative;min-height:44px;display:grid;place-items:center;border-radius:10px;background:#f1d3ab;cursor:pointer;text-align:center}
+.opts input{position:absolute;opacity:0}.opts label:has(:checked){background:var(--bg);color:var(--ink)}.opts label:has(:focus-visible){outline:3px solid #1b7ca5}
+#promo .opts{grid-template-columns:repeat(4,1fr)}#promo button{height:70px;padding:4px;position:relative}
+#rules li{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;margin-bottom:8px}#rules ul{list-style:none;padding:0;margin:0 0 12px}#rules li svg{width:48px;height:48px}
+@media(prefers-reduced-motion:reduce){.pop{animation-name:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<header>
+<svg viewBox="0 0 800 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="#fff"><circle cx="230" cy="40" r="1.6"/><circle cx="300" cy="66" r="2"/><circle cx="375" cy="22" r="1.5"/><circle cx="455" cy="52" r="2"/><circle cx="530" cy="30" r="1.6"/><circle cx="90" cy="50" r="2"/><circle cx="690" cy="46" r="2"/><circle cx="620" cy="72" r="1.5"/></g>
+<g id="moon"><circle r="20" fill="#fff2c9"/><circle cx="-6" cy="-4" r="4" fill="#ecd7a2"/><circle cx="7" cy="7" r="3" fill="#ecd7a2"/></g>
+<path fill="#5b3d70" d="M0 160V112l50-26 50 26v-14l60-30 60 30v18l70-34 70 34v-20l55-28 55 28v16l60-30 60 30v-14l65-32 65 32v14l80-36v84z"/>
+<g fill="#35173c"><path d="M0 160v-30l70-32 70 32v30zM190 160v-26l62-34 62 34v26zM345 160v-22l58-30 58 30v22zM500 160v-28l64-32 64 32v28zM670 160v-30l70-34 70 34v30zM92 112V88h14v30zM590 118V92h14v32z"/></g>
+<g fill="none" stroke="#f4ecff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 128l70-31 70 31M190 132l62-33 62 33M345 136l58-29 58 29M500 130l64-31 64 31M670 128l70-33 70 33"/></g>
+<g fill="#ffcf5e"><path d="M60 128h20v20H60zM242 130h20v20h-20zM393 132h20v18h-20zM554 128h20v20h-20zM730 128h20v20h-20z"/></g>
+</svg>
+<div><h1>Nittel chess</h1><span id="time" aria-label="Game clock"></span></div>
+</header>
+<main>
+<div id="foe"><span></span><span></span></div>
+<div id="wrap"><div id="board"></div></div>
+<div id="say" aria-live="polite"></div>
+<div id="hand"></div>
+<div class="row"><button id="undo">Undo</button><button id="how">Rules</button><button id="new">New game</button></div>
+</main>
+<dialog id="setup"><form method="dialog"><h2>New game</h2>
+<fieldset><legend>Opponent</legend><div class="opts" id="o1"></div></fieldset>
+<fieldset><legend>Your pieces (against the computer)</legend><div class="opts" id="o2"></div></fieldset>
+<div class="opts"><button type="button" id="cancel">Cancel</button><button class="yes" type="button" id="deal">Deal the cards</button></div></form></dialog>
+<dialog id="promo"><h2>Promote to</h2><div class="opts"></div></dialog>
+<dialog id="rules"><h2>How to play</h2>
+<p>It is regular chess, checkmate and all. On your turn you may also play one card before you move. All hands are open, so watch what the other side is holding.</p>
+<p>The clock starts at 6:00 and each full round takes ten minutes. Everyone draws a card on every half hour, up to three in hand. If nobody is mated by midnight, the stronger army wins.</p>
+<p>Checkmate only counts if no card in your hand can save you.</p>
+<ul></ul><button class="yes" id="gotit" style="width:100%">Back to the board</button></dialog>
+
+<script id="engine">
+// Squares: 0 = a8, 63 = h1. Piece = type (1 pawn, 2 knight, 3 bishop, 4 rook, 5 queen, 6 king) + 8 if black.
+// hat / tip / kug hold the ply at which a shtreimel, a tipsy spell or a kugel wears off.
+const VAL=[0,100,310,325,500,950,0], MIDNIGHT=72;
+const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],DI=[[1,1],[1,-1],[-1,1],[-1,-1]],OR=[[1,0],[-1,0],[0,1],[0,-1]],AL=[...DI,...OR];
+const DIRS=[0,0,KN,DI,OR,AL,AL];
+const HOMES=[[1,60,63,6,4],[2,60,56,6,4],[4,4,7,14,12],[8,4,0,14,12]];
+function fresh(){const k=[4,2,3,5,6,3,2,4],b=Array(64).fill(0);
+  for(let i=0;i<8;i++){b[i]=k[i]+8;b[8+i]=9;b[48+i]=1;b[56+i]=k[i]}
+  return{b,hat:Array(64).fill(0),tip:Array(64).fill(0),kug:Array(64).fill(0),turn:0,ply:0,ep:-1,cr:15}}
+const clone=S=>({...S,b:S.b.slice(),hat:S.hat.slice(),tip:S.tip.slice(),kug:S.kug.slice()});
+const isMine=(S,i,c=S.turn)=>S.b[i]>0&&S.b[i]>>3===c;
+const empty=(S,i)=>!S.b[i]&&S.kug[i]<=S.ply;
+function gen(S,caps){const{b,turn,ply}=S,out=[];
+  const pawn=(f,t,ep)=>{if((t>>3)%7===0)for(const p of [5,2,4,3])out.push({f,t,p});else out.push(ep?{f,t,ep}:{f,t})};
+  for(let f=0;f<64;f++){const q=b[f];if(!q||q>>3!==turn||S.tip[f]>ply)continue;
+    const ty=q&7,r=f>>3,c=f&7;
+    if(ty===1){const d=turn?1:-1,r1=r+d;if(r1<0||r1>7)continue;const t=r1*8+c;
+      if(empty(S,t)&&(!caps||r1%7===0)){pawn(f,t);if(r===(turn?1:6)&&empty(S,t+8*d))out.push({f,t:t+8*d})}
+      for(const x of [c-1,c+1])if(x>=0&&x<8){const u=r1*8+x;
+        if(b[u]){if(b[u]>>3!==turn&&S.hat[u]<=ply)pawn(f,u)}
+        else if(u===S.ep&&empty(S,u)&&b[u-8*d]===(turn?1:9)&&S.hat[u-8*d]<=ply)pawn(f,u,u-8*d)}
+      continue}
+    const slide=ty>2&&ty<6;
+    for(const [dr,dc] of DIRS[ty]){let y=r+dr,x=c+dc;
+      while(y>=0&&y<8&&x>=0&&x<8){const t=y*8+x;
+        if(S.kug[t]>ply)break;
+        if(b[t]){if(b[t]>>3!==turn&&S.hat[t]<=ply)out.push({f,t});break}
+        if(!caps)out.push({f,t});
+        if(!slide)break;y+=dr;x+=dc}}
+    if(ty===6&&!caps)for(const [bit,k,rk,kp,rp] of HOMES)if(S.cr&bit&&k===f&&q===kp&&b[rk]===rp&&S.tip[rk]<=ply){
+      const s=Math.sign(rk-k);let ok=true;for(let i=k+s;i!==rk;i+=s)if(!empty(S,i))ok=false;
+      if(ok)out.push({f,t:k+2*s,rk,rt:k+s})}}
+  return out}
+function rights(S){for(const [bit,k,rk,kp,rp] of HOMES)if(S.b[k]!==kp||S.b[rk]!==rp)S.cr&=~bit}
+function shift(S,f,t){S.b[t]=S.b[f];S.hat[t]=S.hat[f];S.tip[t]=S.tip[f];S.b[f]=S.hat[f]=S.tip[f]=0}
+function make(S,m){const sq=[m.f,m.t];if(m.ep)sq.push(m.ep);if(m.rk!=null)sq.push(m.rk,m.rt);
+  const u={sq:sq.map(i=>[i,S.b[i],S.hat[i],S.tip[i]]),ep:S.ep,cr:S.cr};
+  const pawn=(S.b[m.f]&7)===1;
+  if(m.ep)S.b[m.ep]=S.hat[m.ep]=S.tip[m.ep]=0;
+  shift(S,m.f,m.t);if(m.rk!=null)shift(S,m.rk,m.rt);
+  if(m.p)S.b[m.t]=m.p+8*S.turn;
+  S.ep=pawn&&Math.abs(m.t-m.f)===16?(m.t+m.f)/2:-1;
+  if(S.cr)rights(S);S.turn^=1;S.ply++;return u}
+function unmake(S,u){for(const [i,b,h,t] of u.sq){S.b[i]=b;S.hat[i]=h;S.tip[i]=t}S.ep=u.ep;S.cr=u.cr;S.turn^=1;S.ply--}
+const kingHit=S=>gen(S,true).some(m=>(S.b[m.t]&7)===6); // can the side to move take the king?
+function inCheck(S){S.turn^=1;S.ply++;const r=kingHit(S);S.turn^=1;S.ply--;return r}
+function safe(S,m){const u=make(S,m),r=!kingHit(S);unmake(S,u);return r}
+function legal(S){let chk=null;return gen(S).filter(m=>{if((S.b[m.t]&7)===6)return false;
+  if(m.rk!=null){chk??=inCheck(S);if(chk||!safe(S,{f:m.f,t:m.rt}))return false}
+  return safe(S,m)})}
+const material=(S,c)=>S.b.reduce((n,p)=>n+(p&&p>>3===c?VAL[p&7]:0),0);
+function evaluate(S){let v=0;for(let i=0;i<64;i++){const p=S.b[i];if(!p)continue;const ty=p&7,bl=p>>3,r=bl?7-(i>>3):i>>3,c=i&7;
+  const mid=7-Math.abs(2*(i>>3)-7)/2-Math.abs(2*c-7)/2;
+  let x=VAL[ty];
+  if(ty===1)x+=(6-r)*(6-r)*2+(c>1&&c<6?(6-r)*4:0);else if(ty===6)x+=S.ply<44?(r===7?18:-14)-mid*4:mid*3;
+  else x+=mid*(ty===2?9:ty===3?6:2)-(r===7&&ty<4?12:0);
+  if(S.tip[i]>S.ply)x-=ty*7;if(S.hat[i]>S.ply)x+=ty*3;
+  v+=bl?-x:x}
+  return S.turn?-v:v}
+let deadline=Infinity,nodes=0;
+function order(S,ms){const k=m=>S.b[m.t]?VAL[S.b[m.t]&7]*10-VAL[S.b[m.f]&7]+((S.b[m.t]&7)===6?1e6:0):m.p?5000:0;
+  return ms.map(m=>[k(m),m]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+function search(S,d,a,b,q=5){if((++nodes&511)===0&&Date.now()>deadline)throw'time';
+  if(d<=0){const s=evaluate(S);if(q<=0)return s;if(s>=b&&!kingHit(S))return s;if(s>a)a=s}
+  const ms=order(S,gen(S,d<=0));
+  if(!ms.length)return d<=0?a:0;
+  for(const m of ms){if((S.b[m.t]&7)===6)return 90000+d;
+    const u=make(S,m);let v;v=-search(S,d-1,-b,-a,d<=0?q-1:q);unmake(S,u);
+    if(v>a){a=v;if(a>=b)break}}
+  return a}
+function best(S0,depth,noise=0,ms=Infinity){const S=clone(S0);let list=legal(S).map(m=>({m,v:0}));if(!list.length)return null;
+  const end=Date.now()+ms;let done=null;
+  for(let d=ms<Infinity?1:depth;d<=depth;d++){const T=clone(S0),res=[];let a=-1e6;deadline=d===1?Infinity:end;
+    try{for(const {m} of list){const u=make(T,m);
+      let v=-search(T,d-1,-1e6,noise?1e6:-a);
+      if(v>80000&&!inCheck(T)&&!legal(T).length)v=0;
+      unmake(T,u);v+=Math.random()*noise;res.push({m,v});if(v>a)a=v}}
+    catch(e){if(e!=='time')throw e;break}
+    finally{deadline=Infinity}
+    res.sort((x,y)=>y.v-x.v);list=res;done=res[0];if(Date.now()>end)break}
+  return done||list[0]}
+
+const CARDS={
+ hora:{n:'Hora',d:'Pick a square. The eight squares around it dance one step clockwise, everyone included.',s:['Tap the middle of the dance.']},
+ kugel:{n:'Kugel',d:'Drop a kugel on an empty square. Nothing gets past it for six turns.',s:['Tap an empty square for the kugel.']},
+ lchaim:{n:"L'chaim",d:'Pour one for an enemy piece, not the king. It is too tipsy to move for its next two turns.',s:['Tap an enemy piece to pour it a drink.']},
+ hat:{n:'Shtreimel',d:'One of your pieces cannot be captured on the next turn.',s:['Tap the piece that gets the hat.']},
+ herring:{n:'Herring',d:'An enemy piece, not the king, slips one square straight back toward its own side.',s:['Tap an enemy piece to make it slip.']},
+ swap:{n:'Shidduch',d:'Two of your pieces trade places.',s:['Tap the first of your two pieces.','Now tap its match.']},
+ coffee:{n:'Coffee',d:'Move twice this turn.',s:[]},
+ golem:{n:'Golem',d:'One of your pawns becomes a knight.',s:['Tap the pawn to transform.']},
+ jump:{n:'Shortcut',d:'Kefitzas haderech: one of your pieces, not the king, leaps to any empty square on your half. This is your move.',s:['Tap the piece that will leap.','Now tap where it lands.']}};
+const RING=[-9,-8,-7,1,9,8,7,-1];
+function targets(S,k){const me=S.turn,out=[],all=[...Array(64).keys()],own=all.filter(i=>isMine(S,i)),foe=all.filter(i=>isMine(S,i,me^1)&&(S.b[i]&7)!==6);
+  const last=i=>(i>>3)===(me?7:0);
+  if(k==='coffee')return[[]];
+  if(k==='hat')return own.filter(i=>(S.b[i]&7)!==6).map(i=>[i]);
+  if(k==='lchaim')return foe.map(i=>[i]);
+  if(k==='golem')return own.filter(i=>(S.b[i]&7)===1).map(i=>[i]);
+  if(k==='kugel')return all.filter(i=>empty(S,i)).map(i=>[i]);
+  if(k==='herring')return foe.filter(i=>{const t=i+(me?8:-8);return t>=0&&t<64&&empty(S,t)}).map(i=>[i]);
+  if(k==='hora')return all.filter(i=>(i>>3)%7&&(i&7)%7&&RING.some(d=>S.b[i+d])).map(i=>[i]);
+  if(k==='swap'){for(const a of own)for(const b of own)if(S.b[a]!==S.b[b]&&!((S.b[a]&7)===1&&last(b))&&!((S.b[b]&7)===1&&last(a)))out.push([a,b])}
+  if(k==='jump')for(const a of own)if((S.b[a]&7)!==6&&S.tip[a]<=S.ply)for(const t of all)if(empty(S,t)&&(me?t<32:t>31))out.push([a,t]);
+  return out}
+// Returns the new state and what slid where. A shortcut also ends the turn.
+function applyCard(S0,k,g){const S=clone(S0),[a,z]=g;let mv=[];
+  if(k==='hat')S.hat[a]=S.ply+2;
+  if(k==='lchaim')S.tip[a]=S.ply+4;
+  if(k==='kugel')S.kug[a]=S.ply+7;
+  if(k==='golem')S.b[a]=2+8*S.turn;
+  if(k==='herring'){const t=a+(S.turn?8:-8);shift(S,a,t);mv=[[a,t]]}
+  if(k==='swap'){for(const A of [S.b,S.hat,S.tip])[A[a],A[z]]=[A[z],A[a]];mv=[[a,z],[z,a]]}
+  if(k==='hora'){const r=RING.map(d=>a+d);for(const n of ['b','hat','tip','kug'])r.forEach((q,i)=>{S[n][r[(i+1)%8]]=S0[n][q]});
+    r.forEach((q,i)=>{const t=r[(i+1)%8];mv.push([q,t]);const p=S.b[t];if((p&7)===1&&(t>>3)===(p>>3?7:0))S.b[t]=p+4})}
+  if(k==='jump'){shift(S,a,z);mv=[[a,z]];S.turn^=1;S.ply++}
+  if(k!=='hat'&&k!=='lchaim'&&k!=='coffee')S.ep=-1;
+  rights(S);return{S,mv}}
+const cardOk=(S,k,g)=>{const n=applyCard(S,k,g).S;return k==='jump'?!kingHit(n):legal(n).length>0};
+const usable=(S,k)=>targets(S,k).filter(g=>cardOk(S,k,g));
+const canEscape=(S,hand)=>hand.some(k=>targets(S,k).some(g=>cardOk(S,k,g)));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickCard(S,hand,level){const stuck=!legal(S).length;
+  if(level===1&&!stuck){if(Math.random()>.3||!hand.length)return null;const k=hand[Math.random()*hand.length|0],g=usable(S,k);return g.length?{k,g:g[Math.random()*g.length|0]}:null}
+  const base=stuck?-1e7:best(S,2).v+(level===2?90:60);if(base>80000)return null;
+  let top=null,tv=base;const stop=Date.now()+1100;
+  for(const k of new Set(hand))for(const g of shuffle(targets(S,k)).slice(0,stuck?999:k==='jump'?24:18)){
+    if(Date.now()>stop&&(top||!stuck))return top;
+    if(!cardOk(S,k,g))continue;
+    const n=applyCard(S,k,g).S;let v;
+    if(k==='jump')v=-search(n,1,-1e6,1e6);
+    else if(k==='coffee'){make(n,best(n,1).m);n.turn^=1;n.ply--;n.ep=-1;const r=best(n,2);if(!r)continue;v=r.v-60}
+    else v=best(n,2).v;
+    if(v>tv){tv=v;top={k,g}}}
+  return top}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const base='<path d="M24 91h52v-7q0-7-9-8H33q-9 1-9 8z"/>';
+const hatArt='<path fill="#1c0f12" d="M35 25q2-14 15-14t15 14z"/><rect x="21" y="21" width="58" height="19" rx="9.5" fill="#7a4526"/><path fill="none" stroke="#c98a55" stroke-width="2.5" d="M30 26l-3 9M39 25l-2 11M50 25v11M61 25l2 11M70 26l3 9"/>';
+const art={p1:base+'<path d="M42 46h16q0 18 10 30H32q10-12 10-30z"/><circle cx="50" cy="34" r="15"/>',
+p2:base+'<path d="M32 76q-1-17 15-29-8 1-13 8-9 2-13-6 7-16 20-24l1-13 11 9q25 7 25 35 0 11-4 20z"/><circle cx="43" cy="35" r="3" fill="var(--s)" stroke="none"/><path fill="none" d="M60 32q9 9 8 24"/>',
+p3:base+'<path d="M40 60h20q0 9 8 16H32q8-7 8-16z"/><path d="M50 17q24 18 16 38H34q-8-20 16-38z"/><path fill="none" d="M54 27l-9 15"/><rect x="31" y="54" width="38" height="8" rx="4"/><circle cx="50" cy="14" r="5.5"/>',
+p4:base+'<path d="M27 19h12v8h6v-8h10v8h6v-8h12v20l-9 8v23l5 6H31l5-6V47l-9-8z"/><path fill="none" d="M36 47h28"/>',
+p5:base+'<path d="M20 31l14 18 3-27 13 24 13-24 3 27 14-18-11 45H31z"/><circle cx="20" cy="28" r="5"/><circle cx="37" cy="19" r="5"/><circle cx="63" cy="19" r="5"/><circle cx="80" cy="28" r="5"/><path fill="none" d="M31 64h38"/>',
+p6:base+'<path d="M35 36h30q-1 24 6 40H29q7-16 6-40z"/><path d="M36 53q14 9 28 0 0 21-14 23-14-2-14-23z" fill="var(--s)" opacity=".28" stroke="none"/><circle cx="43" cy="47" r="2.6" fill="var(--s)" stroke="none"/><circle cx="57" cy="47" r="2.6" fill="var(--s)" stroke="none"/>'+hatArt,
+hat:'<g stroke="none" transform="translate(0 22)">'+hatArt+'</g>',
+kugel:'<g stroke="none"><ellipse cx="50" cy="80" rx="44" ry="9" fill="#0004"/><path d="M8 48h84l-7 28q-1 5-7 5H22q-6 0-7-5z" fill="#2e6f9c"/><path d="M8 48h84l-2 8H10z" fill="#8fd0ee"/><path d="M12 48q4-22 38-22t38 22z" fill="#c8731d"/><path d="M20 44q8-14 32-14" fill="none" stroke="#f3b04a" stroke-width="6" stroke-linecap="round"/><path d="M34 42l10-5M52 44l11-4M66 38l8 5" stroke="#7b3b0c" stroke-width="4" stroke-linecap="round"/></g>',
+lchaim:'<g stroke="none"><path d="M30 18h40l-5 58q0 6-6 6H41q-6 0-6-6z" fill="#bfe9f7"/><path d="M32 40h36l-3 34q0 4-5 4H40q-5 0-5-4z" fill="#d98a1f"/><path d="M39 24l3 46" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M14 22l8 6M12 42h9M86 22l-8 6M88 42h-9" stroke="#b5254a" stroke-width="5" stroke-linecap="round"/></g>',
+hora:'<g stroke="none"><g fill="none" stroke="#b5254a" stroke-width="7" stroke-linecap="round"><path d="M22 38a32 32 0 0 1 50-13M78 62a32 32 0 0 1-50 13"/></g><path d="M80 34l-18-3 13-14zM20 66l18 3-13 14z" fill="#b5254a"/><circle cx="50" cy="38" r="8" fill="#2b1a2e"/><path d="M34 44l16 6 16-6M50 48v14l-9 12M50 62l9 12" fill="none" stroke="#2b1a2e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>',
+herring:'<g stroke="none"><path d="M70 50l22-18v36z" fill="#3f6f8f"/><path d="M8 50q28-34 66 0-38 34-66 0z" fill="#6fa8c6"/><path d="M8 50q30 14 66 0-38 34-66 0z" fill="#d6edf5"/><circle cx="24" cy="46" r="4" fill="#152b38"/><path d="M36 38q7 12 0 24" fill="none" stroke="#3f6f8f" stroke-width="4"/></g>',
+swap:'<g stroke="none"><circle cx="37" cy="56" r="21" fill="none" stroke="#d99a1c" stroke-width="8"/><circle cx="63" cy="56" r="21" fill="none" stroke="#b5254a" stroke-width="8"/><path d="M37 14l10 9-10 11-10-11z" fill="#6fc7e6"/></g>',
+coffee:'<g stroke="none"><path d="M18 40h52v26q0 18-18 18H36q-18 0-18-18z" fill="#b5254a"/><path d="M70 46h6q11 0 11 11t-17 13" fill="none" stroke="#b5254a" stroke-width="7"/><ellipse cx="44" cy="40" rx="26" ry="7" fill="#4b2411"/><path d="M34 28q-6-7 0-14M50 28q-6-7 0-14" fill="none" stroke="#a07f6a" stroke-width="5" stroke-linecap="round"/></g>',
+golem:'<g stroke="none"><path d="M18 48h64l-6 38H24z" fill="#8d6a53"/><rect x="29" y="14" width="42" height="38" rx="9" fill="#a9836a"/><path d="M58 14h4q9 0 9 9v20q0 9-9 9h-4z" fill="#8d6a53"/><circle cx="41" cy="32" r="5" fill="#ffe45c"/><circle cx="59" cy="32" r="5" fill="#ffe45c"/><path d="M40 44h20" stroke="#4d3425" stroke-width="4"/></g>',
+jump:'<g stroke="none"><path d="M6 86q20-44 40-44t48 44z" fill="#d9a878"/><path d="M14 70Q48-14 82 58" fill="none" stroke="#1b7ca5" stroke-width="7" stroke-dasharray="11 9"/><path d="M90 72L69 57l20-9z" fill="#1b7ca5"/><circle cx="14" cy="72" r="8" fill="#b5254a"/></g>'};
+$('defs').innerHTML=Object.entries(art).map(([k,v])=>`<symbol id="${k}" viewBox="0 0 100 100"><g fill="var(--f)" stroke="var(--s)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${v}</g></symbol>`).join('');
+const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true"><use href="#${k}"/></svg>`;
+const NAME=['','pawn','knight','bishop','rook','queen','king'],SIDE=['White','Black'],sqn=i=>'abcdefgh'[i&7]+(8-(i>>3));
+const KEYS=Object.keys(CARDS),deal=()=>KEYS[Math.random()*KEYS.length|0];
+let G,sel=null,arm=null,busy=false,epoch=0;
+const human=()=>G.level===0||G.S.turn===G.me;
+const who=c=>G.level===0?SIDE[c]:c===G.me?'You':'Computer';
+function start(level,me){epoch++;busy=false;sel=arm=null;const h=[[],[]];for(const x of h)while(x.length<2){const k=deal();if(!x.includes(k))x.push(k)}
+  G={S:fresh(),hands:h,level,me,carded:false,coffee:false,over:'',note:'',last:[],hist:[]};render();go()}
+const snap=()=>JSON.stringify({...G,hist:[]});
+function save(){try{localStorage.setItem('nittel1',JSON.stringify({...G,hist:G.hist.slice(-8)}))}catch(e){}}
+function render(moved=[]){const S=G.S,flip=G.level===0?S.turn===1&&!G.over:G.me===1;
+  const mine=human()&&!G.over&&!busy,chk=inCheck(S)?S.b.indexOf(6+8*S.turn):-1;
+  let opts=[];
+  if(mine&&arm)opts=arm.t.filter(g=>arm.g.every((x,i)=>g[i]===x)).map(g=>g[arm.g.length]);
+  else if(mine&&sel!=null)opts=legal(S).filter(m=>m.f===sel).map(m=>m.t);
+  const focus=document.activeElement?.dataset?.i;
+  $('board').innerHTML=[...Array(64).keys()].map(n=>{const i=flip?63-n:n,p=S.b[i],kg=S.kug[i]>S.ply,tp=S.tip[i]>S.ply,ht=S.hat[i]>S.ply;
+    const c=[((i>>3)+i)&1?'d':'',G.last.includes(i)?'last':'',i===sel||arm?.g.includes(i)?'sel':'',i===chk?'chk':'',opts.includes(i)?'go':'',p?'full':''].join(' ');
+    const lab=sqn(i)+(p?`, ${SIDE[p>>3]} ${NAME[p&7]}`:kg?', kugel':'')+(tp?', tipsy':'')+(ht?', protected':'')+(opts.includes(i)?', available':'');
+    return`<button data-i="${i}" class="${c}" aria-label="${lab}">${p?ic('p'+(p&7),`pc ${p>>3?'b':'w'} ${tp?'tipsy':''}`):kg?ic('kugel','pc'):''}${ht?ic('hat','tag'):tp?ic('lchaim','tag'):''}</button>`}).join('');
+  if(focus)$('board').querySelector(`[data-i="${focus}"]`)?.focus({preventScroll:true});
+  if(!still)for(const [f,t] of moved){const el=$('board').querySelector(`[data-i="${t}"] .pc`);if(!el)continue;
+    const k=flip?-1:1,s=$('board').clientWidth/8,dx=((f&7)-(t&7))*k*s,dy=((f>>3)-(t>>3))*k*s;
+    el.parentNode.style.zIndex=5;el.animate([{translate:`${dx}px ${dy}px`},{translate:'0 0'}],{duration:260,easing:'ease-out'}).onfinish=()=>{if(el.parentNode)el.parentNode.style.zIndex=''}}
+  const mins=Math.min(S.ply*5,360),h=6+(mins/60|0);$('time').textContent=`${h}:${String(mins%60).padStart(2,'0')}`;
+  const x=S.ply/MIDNIGHT;$('moon').setAttribute('transform',`translate(${250+x*290} ${88-Math.sin(x*Math.PI/2)*46})`);
+  const near=G.level===0?(G.over?0:S.turn):G.me,far=near^1,[f1,f2]=$('foe').children,d=(material(S,near)-material(S,far))/100;
+  f1.textContent=`${who(far)}: ${G.hands[far].map(k=>CARDS[k].n).join(', ')||'no cards'}`;
+  f2.textContent=d?`${who(d>0?near:far)} +${Math.abs(d).toFixed(1).replace('.0','')}`:'Even';
+  const next=(3-((S.ply>>1)%3))*10;
+  $('hand').innerHTML=[0,1,2].map(i=>{const k=G.hands[near][i];return k?`<button data-c="${i}" class="${arm?.i===i?'on':''}" ${mine&&!G.carded?'':'disabled'}>${ic(k)}${CARDS[k].n}</button>`:`<i>Next card in ${next} min</i>`}).join('');
+  let t,b='';
+  if(G.over)[t,b]=[G.over,'<button class="yes" data-a="again">Play again</button>'];
+  else if(arm){const c=CARDS[arm.k];t=arm.g.length?c.s[1]:`${c.d} ${c.s[0]||''}`;b=(c.s.length?'':'<button class="yes" data-a="drink">Drink it</button>')+'<button data-a="x">Cancel</button>'}
+  else if(!human())t=(G.note?G.note+' ':'')+'Computer is thinking.';
+  else{const m=legal(S).length;t=[G.note,!m?'Checkmate, unless a card saves you. Play one!':chk>=0?`${G.level?'You are':SIDE[S.turn]+' is'} in check.`:G.again?'Coffee! Move again.':G.level?(G.carded?'Now make your move.':'Your move.'):`${SIDE[S.turn]} to move.`].filter(Boolean).join(' ')}
+  $('say').innerHTML=`<span></span>${b}`;$('say').firstChild.textContent=t;
+  $('undo').disabled=!G.hist.length||busy}
+function pop(k,c){const e=document.createElement('div');e.className='pop';e.innerHTML=ic(k)+`<b>${CARDS[k].n}</b>${G.level===0?SIDE[c]:c===G.me?'You play it':'The computer plays it'}`;$('wrap').append(e);setTimeout(()=>e.remove(),1700)}
+function remember(){G.hist.push(snap());if(G.hist.length>60)G.hist.shift()}
+function turnOver(moved){const S=G.S;G.carded=false;G.again=false;
+  if(S.ply>=MIDNIGHT&&legal(S).length){const d=material(S,0)-material(S,1);G.over=d?`Midnight! ${G.level===0?SIDE[d>0?0:1]+' wins':(d>0?0:1)===G.me?'You win':'The computer wins'} with the stronger army.`:'Midnight, and the armies are equal. A draw.'}
+  else{if(S.ply%6===0)for(const h of G.hands)if(h.length<3)h.push(deal());
+    if(!legal(S).length&&!canEscape(S,G.hands[S.turn]))G.over=inCheck(S)?`Checkmate! ${G.level===0?SIDE[S.turn^1]+' wins.':S.turn===G.me?'The computer wins.':'You win.'}`:'Stalemate. A draw.'}
+  render(moved);save();go()}
+function doMove(m){const S=G.S,mv=[[m.f,m.t]];if(m.rk!=null)mv.push([m.rk,m.rt]);
+  const c=S.turn,p=S.b[m.f],cap=S.b[m.t]||(m.ep&&S.b[m.ep]);make(S,m);G.last=[m.f,m.t];sel=null;
+  G.note=c!==G.me&&G.level?`Computer: ${NAME[p&7]} ${cap?'takes '+NAME[cap&7]+' on':'to'} ${sqn(m.t)}.`:'';
+  if(G.coffee){G.coffee=false;S.turn^=1;S.ply--;S.ep=-1;if(legal(S).length){G.again=true;render(mv);save();return}S.turn^=1;S.ply++}
+  turnOver(mv)}
+function doCard(i,g){const c=G.S.turn,k=G.hands[c].splice(i,1)[0],r=applyCard(G.S,k,g);
+  G.S=r.S;G.carded=true;if(k==='coffee')G.coffee=true;arm=null;sel=null;G.last=k==='jump'?[...g]:g.slice();G.note=`${who(c)} played ${CARDS[k].n}.`;pop(k,c);
+  if(k==='jump')turnOver(r.mv);else{render(r.mv);save()}}
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function go(){if(G.over||human())return;const my=++epoch,ok=()=>my===epoch;busy=true;render0();
+  await wait(420);if(!ok())return;
+  const c=G.S.turn,L=G.level;
+  if(!G.carded){const p=pickCard(G.S,G.hands[c],L);
+    if(p){if(p.k==='jump')busy=false;doCard(G.hands[c].indexOf(p.k),p.g);if(p.k==='jump')return;await wait(1500);if(!ok())return}}
+  for(;;){const twice=G.coffee,r=best(G.S,L===1?1:L===2?2:6,L===1?90:L===2?18:0,L===3?1000:Infinity);
+    if(!twice)busy=false;doMove(r.m);if(!twice||G.S.turn!==c||G.over){busy=false;if(ok())render();return}
+    await wait(800);if(!ok())return}}
+function render0(){$('undo').disabled=true}
+function choose(ms){$('promo').querySelector('.opts').innerHTML=ms.map((m,i)=>`<button data-p="${i}" aria-label="${NAME[m.p]}">${ic('p'+m.p,'pc '+(G.S.turn?'b':'w'))}</button>`).join('');
+  $('promo').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;$('promo').close();remember();doMove(ms[b.dataset.p])};$('promo').showModal()}
+$('board').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||busy||G.over||!human())return;const i=+b.dataset.i;
+  if(arm){const g=[...arm.g,i],fit=arm.t.filter(t=>g.every((x,n)=>t[n]===x));if(!fit.length){if(arm.g.length){arm.g=[];render()}return}
+    if(g.length===fit[0].length){remember();doCard(arm.i,g)}else{arm.g=g;render()}return}
+  const ms=sel==null?[]:legal(G.S).filter(m=>m.f===sel&&m.t===i);
+  if(ms.length>1)return choose(ms);
+  if(ms.length){remember();return doMove(ms[0])}
+  sel=isMine(G.S,i)&&i!==sel?i:null;render();
+  if(sel!=null&&G.S.tip[i]>G.S.ply)$('say').firstChild.textContent='That one is too tipsy to move.'};
+$('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const i=+b.dataset.c;sel=null;
+  if(arm?.i===i)arm=null;else{const k=G.hands[G.S.turn][i],t=usable(G.S,k);if(!t.length){arm=null;render();$('say').firstChild.textContent=`${CARDS[k].n} can't help right now.`;return}arm={i,k,t,g:[]}}render()};
+$('say').onclick=e=>{const a=e.target.dataset.a;if(a==='x'){arm=null;render()}if(a==='drink'){remember();doCard(arm.i,[])}if(a==='again')start(G.level,G.me)};
+$('undo').onclick=()=>{if(busy||!G.hist.length)return;epoch++;const h=G.hist,s=JSON.parse(h.pop());G={...s,hist:h};sel=arm=null;render();save()};
+$('o1').innerHTML=[['1','Easy'],['2','Medium'],['3','Hard'],['0','A friend']].map(([v,t])=>`<label><input type="radio" name="lv" id="lv${v}" value="${v}">${t}</label>`).join('');
+$('o2').innerHTML=[['0','White'],['1','Black']].map(([v,t])=>`<label><input type="radio" name="me" id="me${v}" value="${v}">${t}</label>`).join('');
+$('new').onclick=()=>{$('lv'+G.level).checked=true;$('me'+G.me).checked=true;$('setup').showModal()};
+$('cancel').onclick=()=>$('setup').close();
+$('deal').onclick=()=>{$('setup').close();start(+document.querySelector('[name=lv]:checked').value,+document.querySelector('[name=me]:checked').value)};
+$('rules').querySelector('ul').innerHTML=KEYS.map(k=>`<li>${ic(k)}<span><b>${CARDS[k].n}.</b> ${CARDS[k].d}</span></li>`).join('');
+$('how').onclick=()=>{$('rules').showModal();$('rules').scrollTop=0};$('gotit').onclick=()=>$('rules').close();
+function boot(d){let s=d?.g;if(!s)try{s=JSON.parse(localStorage.getItem('nittel1'))}catch(e){}
+  if(s?.S?.b?.length===64){G=s;render();go()}else start(2,0)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:{...G,hist:G.hist.slice(-8)}}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
