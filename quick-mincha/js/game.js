@@ -75,11 +75,6 @@
     const a = pitch * PI / 180; want.l.set(o.x, up, o.z);
     want.p.set(o.x + Math.sin(yaw) * Math.cos(a) * d, up + Math.sin(a) * d, o.z + Math.cos(yaw) * Math.cos(a) * d);
   };
-  /** Start page only: higher up, and slid toward the bimah so the laps clear the instructions. */
-  const lobby = () => {
-    if (cam.aspect >= 1.25) { G.boardZ = 0; return goWide(); }                    // wide screens have room beside the pews
-    const d = wide.p.distanceTo(wide.l) * .97, a = 1.13; G.boardZ = 1.9; want.l.set(0, 0, wide.l.z + G.boardZ); want.p.set(0, Math.sin(a) * d, want.l.z + Math.cos(a) * d);
-  };
   const goWide = () => { want.p.copy(wide.p); want.l.copy(wide.l); };
   const tight = () => clamp(.8 / cam.aspect, 1, 1.75);
   function moveCam(dt, snap) {
@@ -653,11 +648,10 @@
   function step(dt) {
     G.t += dt; if (G.forge && G.state === 'caught') forge();
     for (let i = timers.length - 1; i >= 0; i--) { const q = timers[i]; if (q && (q.t -= dt) <= 0) { timers.splice(i, 1); q.f(); if (!timers.length) break; } }
-    if (['title', 'intro', 'play'].includes(G.state)) room.board.position.z += (ROOM.wall + .75 + (G.state === 'title' ? G.boardZ || 0 : 0) - room.board.position.z) * (1 - Math.exp(-dt * 3));
     if (G.state === 'title') {
       G.lap += dt * 1.2; const at = a => [BIMAH.x + Math.sin(a) * 2, BIMAH.z - .25 + Math.cos(a) * 1.55];
       const go = (c, a) => { const [x, z] = at(a), [x2, z2] = at(a + .05); c.root.position.set(x, 0, z); face(c, Math.atan2(x2 - x, z2 - z), dt, 14); pose(c, dt, 2.7); if (c.ribbon) c.ribbon.to(x, z); };
-      go(player, G.lap); chasers.forEach(c => go(c, G.lap - c.lag)); lobby();
+      go(player, G.lap); chasers.forEach(c => go(c, G.lap - c.lag)); goWide();
       G.titleT = (G.titleT || 1) - dt; if (G.titleT < 0) { G.titleT = rand(2.2, 3.4); const who = Math.random() < .5 ? pick(chasers) : room.people[Math.floor(rand(0, 16))]; say(who, who.K ? pick(who.K.hail) : pick(RUMORS), 2, who.K ? 1.95 : 1.55); }
     } else if (G.state === 'intro') {
       G.st += dt; const p = player.root.position, moving = p.z < -4.7; if (moving) p.z += dt * 3.2; player.aim = 0; face(player, 0, dt); pose(player, dt, moving ? 2 : 0, moving ? null : G.st > 1.85 ? 'panic' : 'greet'); chasers.forEach(c => stepChaser(c, dt));
@@ -704,7 +698,7 @@
     meter = new T.Group(); meter.arc = new T.Mesh(new T.RingGeometry(.58, .75, 60, 1, PI / 2, -PI * 2), new T.MeshBasicMaterial({ color: '#e5283a', side: T.DoubleSide }));
     const back = new T.Mesh(new T.RingGeometry(.55, .78, 48), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8 })); back.position.z = -.008; meter.add(back, meter.arc); meter.rotation.x = -PI / 2; scene.add(meter);
     scene.add(cam); klop = Models.klopper(); klop.visible = false; cam.add(klop); buildGallery();
-    await breathe(); resize(); addEventListener('resize', resize); title(); moveCam(0, true); lobby(); now.p.copy(want.p); now.l.copy(want.l); room.board.position.z += G.boardZ;
+    await breathe(); resize(); addEventListener('resize', resize); title(); moveCam(0, true); now.p.copy(wide.p); now.l.copy(wide.l);
     await warm(); let last = performance.now(), beat = 1 / 60, debt = 0;
     gl.setAnimationLoop(t => {
       const raw = Math.max(0, (t - last) / 1000); last = t; if (G.manual) return;
