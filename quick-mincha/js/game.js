@@ -359,6 +359,11 @@
   }
 
   // ---------- run flow ----------
+  /** Would this man's bubble miss the heading? */
+  function clearOfTitle(who) {
+    const h = document.querySelector('h1').getBoundingClientRect(), y = (1 - new T.Vector3(0, 1.55, 0).add(who.root.position).project(cam).y) / 2 * innerHeight;
+    return y < h.top - 8 || y - 80 > h.bottom;
+  }
   function title() {
     homeBoard(); player.root.visible = true;
     G.state = 'title'; $('end').hidden = true; $('paused').hidden = true; $('title').classList.remove('gone'); document.body.classList.remove('playing');
@@ -652,7 +657,7 @@
       G.lap += dt * 1.2; const at = a => [BIMAH.x + Math.sin(a) * 2, BIMAH.z - .25 + Math.cos(a) * 1.55];
       const go = (c, a) => { const [x, z] = at(a), [x2, z2] = at(a + .05); c.root.position.set(x, 0, z); face(c, Math.atan2(x2 - x, z2 - z), dt, 14); pose(c, dt, 2.7); if (c.ribbon) c.ribbon.to(x, z); };
       go(player, G.lap); chasers.forEach(c => go(c, G.lap - c.lag)); goWide();
-      G.titleT = (G.titleT || 1) - dt; if (G.titleT < 0) { G.titleT = rand(2.2, 3.4); const who = Math.random() < .5 ? pick(chasers) : room.people[Math.floor(rand(0, 16))]; say(who, who.K ? pick(who.K.hail) : pick(RUMORS), 2, who.K ? 1.95 : 1.55); }
+      G.titleT = (G.titleT || 1) - dt; if (G.titleT < 0) { G.titleT = rand(2.2, 3.4); const who = Math.random() < .5 ? pick(chasers) : pick(room.people.slice(0, 16).filter(clearOfTitle)) || pick(chasers); say(who, who.K ? pick(who.K.hail) : pick(RUMORS), 2, who.K ? 1.95 : 1.55); }
     } else if (G.state === 'intro') {
       G.st += dt; const p = player.root.position, moving = p.z < -4.7; if (moving) p.z += dt * 3.2; player.aim = 0; face(player, 0, dt); pose(player, dt, moving ? 2 : 0, moving ? null : G.st > 1.85 ? 'panic' : 'greet'); chasers.forEach(c => stepChaser(c, dt));
     } else if (G.state === 'play') {
