@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Just a Quick Mincha</title>
+<meta name="claude:search" content="An arcade chase game set in a toy-like 3D shul. You run between glowing floor spots to finish Mincha while charity collectors chase you, tossing dollar bills and pausing for Shemoneh Esrei to stay safe. Vinyl-toy diorama look with a split-flap board. Each run ends as a shareable carpet and plaque card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#cfc9c1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="The shul, seen from above"></canvas>
+<div id="vignette"></div>
+<div id="bubbles" aria-hidden="true"></div>
+<div id="flash"></div>
+<div id="stick"><i></i></div>
+
+<div id="topbar">
+  <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="mute" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</div>
+
+<div id="controls">
+  <button id="toss"><b>Toss $1</b><span id="cash">$18 left</span></button>
+  <p id="hint" role="status"></p>
+  <button id="leap"><b>Leap</b></button>
+  <button id="shuckle"><b>Shuckle</b><span>hold</span></button>
+</div>
+
+<section id="title">
+  <h1>Just a quick Mincha…</h1>
+  <div class="panel">
+    <p class="how touch">Drag to run to the glowing spots, flick to leap over people. Toss pays them off. Hold Shuckle and nobody can bother you.</p>
+    <p class="how keys">Arrow keys run to the glowing spots, X leaps over people. E tosses $1 to pay them off. Hold Space to shuckle and nobody can bother you.</p>
+    <button id="play" class="go">Step inside</button>
+    <p id="best"></p>
+  </div>
+</section>
+
+<section id="paused" hidden>
+  <div class="panel">
+    <h2>Paused</h2>
+    <button id="resume" class="go">Back to davening</button>
+    <button id="quit" class="plain">Leave the shul</button>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="card"><img id="cardimg" alt="Your dedication card"></div>
+  <div class="row">
+    <button id="again" class="go">Mincha again</button>
+    <button id="save" class="plain">Save card</button>
+    <button id="share" class="plain">Share</button>
+  </div>
+  <p id="endnote" role="status"></p>
+</section>
+
+<!-- Nine men waiting while you do laps round them. Only transforms and opacity move, so it keeps turning while the room is built. -->
+<div id="loading" role="status" aria-label="Loading">
+  <div class="minyan" aria-hidden="true">
+    <i class="hat" style="--i:0"></i><i class="hat" style="--i:1"></i><i class="hat" style="--i:2"></i><i class="hat" style="--i:3"></i><i class="hat" style="--i:4"></i><i class="hat" style="--i:5"></i><i class="hat" style="--i:6"></i><i class="hat" style="--i:7"></i><i class="hat" style="--i:8"></i>
+    <div class="lap"><i class="trail"></i><i class="me"></i></div>
+    <div class="lap"><div class="lunge"><i class="trail gold"></i><i class="hat chaser"></i></div></div>
+  </div>
+  <p id="loadmsg" aria-hidden="true"><span>Waiting for a tenth…</span><span>Straightening the chairs…</span><span>Hiding your wallet…</span></p>
+</div>
+<script>
+  addEventListener('error', function oops() {
+    var l = document.getElementById('loading'); if (!l || l.className) return;
+    l.className = 'stuck'; l.removeAttribute('aria-label'); document.getElementById('loadmsg').removeAttribute('aria-hidden');
+    document.getElementById('loadmsg').innerHTML = '<span>The doors are stuck. Reload the page to try again.</span>';
+  }, true);
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/models.js"></script>
+<script src="js/carpet.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
