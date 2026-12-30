@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <title>Just a Quick Mincha</title>
 <meta name="claude:search" content="An arcade chase game set in a toy-like 3D shul. You run between glowing floor spots to finish Mincha while charity collectors chase you, tossing dollar bills and pausing for Shemoneh Esrei to stay safe. Vinyl-toy diorama look with a split-flap board. Each run ends as a shareable carpet and plaque card.">
+<meta name="description" content="You stopped in for ten minutes. Word got out that you’re a gevir. Outrun the meshulachim, leap over the pushkas, and try to finish davening.">
+<link rel="canonical" href="https://www.sharshi.com/quick-mincha/">
+<!-- link previews: image for most apps, video for the ones that play it -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sharshi.com">
+<meta property="og:url" content="https://www.sharshi.com/quick-mincha/">
+<meta property="og:title" content="Just a Quick Mincha">
+<meta property="og:description" content="You stopped in for ten minutes. Word got out that you’re a gevir. Outrun the meshulachim, leap over the pushkas, and try to finish davening.">
+<meta property="og:image" content="https://www.sharshi.com/quick-mincha/share/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A man in a white shirt leaps over a crowd of charity collectors in a toy-like shul. Title: Just a quick Mincha.">
+<meta property="og:video" content="https://www.sharshi.com/quick-mincha/share/preview.mp4">
+<meta property="og:video:secure_url" content="https://www.sharshi.com/quick-mincha/share/preview.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200">
+<meta property="og:video:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#cfc9c1">
 <link rel="stylesheet" href="css/style.css">
@@ -30,8 +49,18 @@
 <section id="title">
   <h1>Just a quick Mincha…</h1>
   <div class="panel">
-    <p class="how touch">Drag to run to the glowing spots, flick to leap over people. Toss pays them off. Hold Shuckle and nobody can bother you.</p>
-    <p class="how keys">Arrow keys run to the glowing spots, X leaps over people. E tosses $1 to pay them off. Hold Space to shuckle and nobody can bother you.</p>
+    <dl class="how touch">
+      <div><dt>Drag</dt><dd>run to the glowing spots</dd></div>
+      <div><dt>Flick</dt><dd>leap over people</dd></div>
+      <div><dt>Toss</dt><dd>pay them off, $1 at a time</dd></div>
+      <div><dt>Shuckle</dt><dd>hold it and nobody can bother you</dd></div>
+    </dl>
+    <dl class="how keys">
+      <div><dt>Arrows</dt><dd>run to the glowing spots</dd></div>
+      <div><dt>X</dt><dd>leap over people</dd></div>
+      <div><dt>E</dt><dd>pay them off, $1 at a time</dd></div>
+      <div><dt>Space</dt><dd>hold to shuckle and nobody can bother you</dd></div>
+    </dl>
     <button id="play" class="go">Step inside</button>
     <p id="best"></p>
   </div>
@@ -74,6 +103,7 @@
 <script src="vendor/three.min.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/models.js"></script>
+<script src="js/brass.js"></script>
 <script src="js/carpet.js"></script>
 <script src="js/game.js"></script>
 </body>

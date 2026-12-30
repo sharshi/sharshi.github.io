@@ -170,7 +170,7 @@
     const live = drops.some(d => d.t); if (!live && !wet) return; wet = live;
     drops.forEach((d, i) => {
       if (!d.t) return; d.vy -= 11 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
-      if (d.y < .02) { d.t = 0; M4.makeScale(0, 0, 0); if (Math.abs(d.x) < 3.5 && Math.abs(d.z) < 6) Carpet.dot(d.x, d.z, d.color, d.r * 1.25); } else { const s = 1 + Math.min(1, Math.abs(d.vy) * .12); M4.makeScale(d.r, d.r * s, d.r).setPosition(d.x, d.y, d.z); }
+      if (d.y < .02) { d.t = 0; M4.makeScale(0, 0, 0); if (Math.abs(d.x) < 3.5 && Math.abs(d.z) < 6) { Carpet.dot(d.x, d.z, d.color, d.r * 1.25); if (Math.random() < .3) Brass.mark('nick', d.x, d.z, d.r); } } else { const s = 1 + Math.min(1, Math.abs(d.vy) * .12); M4.makeScale(d.r, d.r * s, d.r).setPosition(d.x, d.y, d.z); }
       dropM.setMatrixAt(i, M4);
     }); dropM.instanceMatrix.needsUpdate = true;
   }
@@ -373,7 +373,7 @@
     Object.assign(G, { state: 'intro', st: 0, time: 0, wave: 1, cash: 18, spent: 0, worth: 18000, corner: 0, charge: 1, kaddish: 0, waited: 0, dodged: 0, tizku: 0, close: 0, idx: 0, escaped: false, paused: false, rest: 0, flung: 0, frogs: 0, bufT: 0, toldLeap: false, seenBig: 0, rumorT: 5 });
     homeBoard();
     stopGallery(); player.air = null; player.skip = player.boost = player.decoyT = 0; player.body.rotation.set(0, 0, 0); player.root.position.y = 0; player.root.position.set(0, 0, ROOM.wall - .5); player.yaw = 0; player.mode = null; player.setFace('happy'); player.siddur.visible = false; player.siddurOn = false;
-    player.ribbon = new Carpet.Ribbon('#2a63e0', .19); setStep(null); setWorth(18000); shout('RUMORED WORTH', 9); cashUI(); hint('', 0);
+    player.ribbon = new Carpet.Ribbon('#2a63e0', .19, 0, 'me'); setStep(null); setWorth(18000); shout('RUMORED WORTH', 9); cashUI(); hint('', 0);
     room.open = 3.1; Sound.door(); closeOn({ x: 0, z: -4.4 }, 6.4 * tight(), 1.35, 24); moveCam(0, true); camRate = 2.6; Sound.rewind(); Sound.music(.6);
     later(.5, () => { player.setFace('laugh'); say(player, 'Just a quick Mincha…', 1.7); });
     later(1.35, () => arrive('pushka', -1.7, -1.9)); later(1.6, goWide); later(1.85, () => { player.setFace('shock'); arrive('pushka', 1.8, -1.2); });
@@ -409,7 +409,7 @@
     G.state = 'caught'; G.st = 0; G.escaped = escaped; document.body.classList.remove('playing'); dropStick(); setStep(null); meter.visible = false; timers.length = 0; callT = 0; clearBubbles();
     Sound.music(0); const w = G.worth; G.worth = Math.max(w, escaped ? 1800000 : 72000); G.worth = Math.min(9999000, Math.round(G.worth * 1.25 / 1800) * 1800);
     save.best = Math.max(save.best, G.worth); save.runs++; store();
-    G.result = makeResult(); Carpet.engrave(room.plaqueTex, G.result);
+    G.result = makeResult(); Brass.mark('dent', player.root.position.x, player.root.position.z, escaped ? .3 : .62); G.forge = Brass.forge(G.result); G.brass = null;
     const p = player.root.position, say2 = ['Tizku L’Mitzvos!', 'A real tzaddik!', 'Such a gevir!']; G.klops = [];
     if (!escaped) {
       Sound.caught(); buzz([40, 60, 40]); player.mode = 'shock'; player.setFace('shock'); camRate = 5.5; shake = .3; rollTo = p.x > 0 ? -.07 : .07; p.x = clamp(p.x, -2.5, 2.5);
@@ -454,10 +454,6 @@
     const floor = new T.Mesh(new T.PlaneGeometry(44, 24), new T.MeshStandardMaterial({ color: '#b4aea6', roughness: .3 })); floor.rotation.x = -PI / 2; floor.position.z = 12; floor.receiveShadow = true; gallery.add(wall, floor);
     const bx = (w, h, d) => new T.RoundedBoxGeometry(w, h, d, 2, .02);
     gallery.add(Models.solid([P(bx(44, .3, .1), '#f3eee6', [0, .15, .05])]));
-    gallery.add(Models.solid([P(bx(5.3, 3.14, .1), '#22305f', [0, 3.42, .07]), P(bx(5.0, 2.86, .1), '#f3eee2', [0, 3.42, .085])]));
-    gallery.add(Models.solid([[0, 1.5, 5.16, .035], [0, -1.5, 5.16, .035]].map(q => P(bx(q[2], q[3], .1), '#fff', [0, 3.42 + q[1], .08])).concat([-1, 1].map(k => P(bx(.035, 3.03, .1), '#fff', [k * 2.58, 3.42, .08]))), Models.mat.brass));
-    gallery.add(Models.solid([-1, 1].flatMap(k => Array.from({ length: 40 }, (_, i) => P(new T.CylinderGeometry(.012, .012, .17, 4), '#f1e9d3', [k * 2.72, 1.93 + i * .0765, .06], [0, 0, PI / 2])))));
-    const art = new T.Mesh(new T.PlaneGeometry(2.8, 4.84), new T.MeshStandardMaterial({ map: Carpet.texture, roughness: .6 })); art.rotation.z = PI / 2; art.position.set(0, 3.42, .14); gallery.add(art);
     const post = x => [P(new T.CylinderGeometry(.035, .035, 1, 12), '#fff', [x, .5, 1.1]), P(new T.CylinderGeometry(.18, .2, .05, 20), '#fff', [x, .03, 1.1]), P(new T.SphereGeometry(.07, 12, 8), '#fff', [x, 1.03, 1.1])];
     gallery.add(Models.solid([3.9, 5.6, -3.9, -5.6].flatMap(post), Models.mat.brass));
     for (const k of [-1, 1]) { const c = new T.QuadraticBezierCurve3(new T.Vector3(k * 3.9, .92, 1.1), new T.Vector3(k * 4.75, .4, 1.1), new T.Vector3(k * 5.6, .92, 1.1)); gallery.add(Models.solid([P(new T.TubeGeometry(c, 16, .045, 8), '#b3152b')])); }
@@ -467,16 +463,18 @@
   function stopGallery() { gallery.visible = false; room.plaque.visible = false; sunAt(0); }
   function toGallery() {
     clearBubbles(); homeBoard(); G.klops = []; const f = $('flash'); f.classList.remove('white'); void f.offsetWidth; f.classList.add('white'); Sound.flash(); Sound.music(.32, .8);
-    G.state = 'gallery'; G.st = 0; G.slam = -1; gallery.visible = true; room.plaque.visible = false; sunAt(GX);
+    forge(true); G.state = 'gallery'; G.st = 0; G.slam = -1; G.aged = 0; room.plaque.worn.material.opacity = 0; gallery.visible = true; room.plaque.visible = false; sunAt(GX);
     const all = [...chasers]; if (!G.escaped) all.splice(Math.floor(all.length / 2), 0, player); const n = all.length, sp = Math.min(.92, 5 / n);
     all.forEach((c, i) => { c.air = null; c.root.visible = true; c.root.position.set(GX + (i - (n - 1) / 2) * sp, 0, c === player ? 1.55 : .95 + (i % 2) * .5); c.yaw = 0; c.py = 0; c.glance = 0; c.body.rotation.set(0, 0, 0); c.body.position.set(0, 0, 0); c.state = 'pose'; c.setFace(c === player ? 'laugh' : 'happy'); c.sv = -4 - i % 3 * 2; }); G.lineup = all;
     if (G.escaped) player.root.visible = false;
     const half = Math.tan(cam.fov * PI / 360), d = Math.max(7.5 / 2 / half, 6 / 2 / (half * cam.aspect)); want.l.set(GX, 3.35, 0); want.p.set(GX, 3.9, d + .6); now.p.copy(want.p).add(new T.Vector3(.4, .2, -d * .14)); now.l.copy(want.l); camRate = 2.2;
-    later(.75, () => { room.plaque.visible = true; G.slam = 0; }); later(1.2, () => { const c = pick(chasers); say(c, G.escaped ? 'He’ll be back for Maariv.' : 'Mazel tov!', 1.6); }); later(2.9, showCard);
+    later(.75, () => { room.plaque.visible = true; G.slam = 0; }); later(1.2, () => { const c = pick(chasers); say(c, G.escaped ? 'He’ll be back for Maariv.' : 'Mazel tov!', 1.6); }); later(3.9, showCard);
   }
   function stepGallery(dt) {
     G.st += dt; for (const c of G.lineup) { face(c, 0, dt); pose(c, dt, 0, c === player ? 'cheer' : 'wave'); }
-    if (G.slam >= 0 && G.slam < 1) { const o = G.slam; G.slam = Math.min(1, G.slam + dt * 4.2); const e = G.slam ** 3, b = room.plaque; b.position.set(0, 5.95 + (1 - e) * .5, .08 + (1 - e) * 5); b.rotation.set((1 - e) * -.7, 0, (1 - e) * .5); if (G.slam >= 1 && o < 1) { Sound.slam(); buzz(50); shake = .45; G.lineup.forEach(c => { c.sv = 6; c.hatV = 4; }); burst(GX, 5.9, .4, '#e5b548', 24, 1.1, .7); } }
+    if (G.slam >= 0 && G.slam < 1) { const o = G.slam; G.slam = Math.min(1, G.slam + dt * 4.2); const e = G.slam ** 3, b = room.plaque; b.position.set(0, 4.35 + (1 - e) * .5, .1 + (1 - e) * 5); b.rotation.set((1 - e) * -.7, 0, (1 - e) * .5); if (G.slam >= 1 && o < 1) { Sound.slam(); buzz(50); shake = .45; G.lineup.forEach(c => { c.sv = 6; c.hatV = 4; }); burst(GX, 4.35, .5, '#e5b548', 24, 1.6, 1); } }
+    // it arrives brand new, then years of wear catch up with it
+    if (G.slam >= 1 && G.aged < 1) { const o = G.aged; G.aged = Math.min(1, G.aged + dt / 1.3); room.plaque.worn.material.opacity = clamp((G.aged - .2) / .8, 0, 1); if (Math.floor(o * 5) !== Math.floor(G.aged * 5)) { Sound.scrape(); burst(GX + rand(-1.2, 1.2), rand(3, 5.8), .4, '#e5b548', 5, .6, .4); } }
   }
 
   const WINGS = ['Coatroom Wing', 'Paper Towel Dispenser', 'Third Folding Table', 'Left Radiator Knob', 'Overflow Parking Lot', 'Good Coffee Machine', 'Emergency Exit Sign', 'Lost Hat Annex', 'Women’s Balcony Railing', 'Entire East Wall'];
@@ -492,15 +490,19 @@
     return { wing: G.escaped ? 'Front Door' : WINGS[Math.min(9, Math.floor(Math.random() * 4) + G.wave * 2 - 2)], year: new Date().getFullYear(), worth: money(G.worth), spent: '$' + G.spent, stickers: s, time: G.time.toFixed(1), wave: Math.min(4, G.wave) };
   }
   let card;
+  /** Age the plaque a little more; `all` finishes it now. */
+  function forge(all) {
+    while (G.forge) { const q = G.forge.next(); if (q.done) { G.brass = q.value; G.forge = null; room.plaqueTex.image = q.value; room.plaqueTex.needsUpdate = true; gl.initTexture(room.plaqueTex); } if (!all) return; }
+  }
   function showCard() {
-    G.state = 'end'; Sound.music(0); card = Carpet.card(G.result, Carpet.snapshot(gl)); $('cardimg').src = card.toDataURL('image/jpeg', .92); $('end').hidden = false; $('again').focus({ preventScroll: true });
+    G.state = 'end'; Sound.music(0); card = Carpet.card(G.result, G.brass); $('cardimg').src = card.toDataURL('image/jpeg', .92); $('end').hidden = false; $('again').focus({ preventScroll: true });
     $('cardimg').alt = `Dedication card: the ${G.result.wing}. Rumored net worth ${G.result.worth}, actual cash spent ${G.result.spent}.`;
     const framed = self !== top; $('save').hidden = framed; $('share').textContent = navigator.canShare && !framed ? 'Share' : 'Copy result'; $('endnote').textContent = framed ? 'Press and hold the card to save it' : '';
   }
   const blobOf = () => new Promise(r => card.toBlob(r, 'image/png'));
   $('save').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await blobOf()); a.download = 'quick-mincha-dedication.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   $('share').onclick = async () => {
-    const r = G.result, text = `I went in for a quick Mincha and dedicated the ${r.wing}. Rumored net worth: ${r.worth}. Actual cash spent: ${r.spent}.`;
+    const r = G.result, text = `I went in for a quick Mincha and dedicated the ${r.wing}. Rumored net worth: ${r.worth}. Actual cash spent: ${r.spent}. https://www.sharshi.com/quick-mincha/`;
     if ($('share').textContent === 'Share') {
       const f = new File([await blobOf()], 'quick-mincha-dedication.png', { type: 'image/png' });
       try { await navigator.share(navigator.canShare({ files: [f] }) ? { files: [f], text } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -545,6 +547,7 @@
     if (player.mode === 'pray') {
       player.pt += dt; G.dwell = se && inRing ? player.pt : 0; G.charge = Math.max(0, 1 - player.pt / SHUCKLE);
       if (!shuckling() || player.pt >= SHUCKLE) {
+        if (player.pt > .4) { Brass.mark('stand', p.x, p.z, clamp(player.pt / SHUCKLE, 0, 1), player.yaw); player.ribbon.log.lift(); }
         const full = player.pt >= SHUCKLE, n = chasers.filter(c => c.state === 'wait' && Math.hypot(c.root.position.x - p.x, c.root.position.z - p.z) < 2.6).length;
         G.waited = Math.max(G.waited, full ? n : 0); player.mode = 'back'; player.pt = 0; player.setFace('happy'); say(player, full ? 'Three steps back…' : 'Oseh shalom…', .9); if (full) setWorth(G.worth * 1.08);
         G.charge = full ? 0 : G.charge * .5; G.lock = true; if (full && se && inRing) stepDone();
@@ -643,10 +646,10 @@
   }
 
   function step(dt) {
-    G.t += dt;
+    G.t += dt; if (G.forge && G.state === 'caught') forge();
     for (let i = timers.length - 1; i >= 0; i--) { const q = timers[i]; if (q && (q.t -= dt) <= 0) { timers.splice(i, 1); q.f(); if (!timers.length) break; } }
     if (G.state === 'title') {
-      G.lap += dt * .92; const at = a => [Math.sin(a) * 2.25, -1.5 + Math.cos(a) * 2.55];
+      G.lap += dt * 1.2; const at = a => [BIMAH.x + Math.sin(a) * 2, BIMAH.z - .25 + Math.cos(a) * 1.55];
       const go = (c, a) => { const [x, z] = at(a), [x2, z2] = at(a + .05); c.root.position.set(x, 0, z); face(c, Math.atan2(x2 - x, z2 - z), dt, 14); pose(c, dt, 2.7); if (c.ribbon) c.ribbon.to(x, z); };
       go(player, G.lap); chasers.forEach(c => go(c, G.lap - c.lag)); goWide();
       G.titleT = (G.titleT || 1) - dt; if (G.titleT < 0) { G.titleT = rand(2.2, 3.4); const who = Math.random() < .5 ? pick(chasers) : room.people[Math.floor(rand(0, 16))]; say(who, who.K ? pick(who.K.hail) : pick(RUMORS), 2, who.K ? 1.95 : 1.55); }

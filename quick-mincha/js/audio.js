@@ -68,6 +68,7 @@
   S.klop = big => { const t = now(); tone(big ? 190 : 240, t, .16, .9, 'triangle', 70); noise(t, .07, .9, 1200, 1); if (big) { tone(82, t, .6, .8, 'sine', 36); noise(t, .35, .5, 420, .6, 'lowpass'); } };
   S.caught = () => { const t = now(); [659, 622, 587, 554, 494, 415].forEach((f, i) => tone(f, t + i * .075, .22, .24, 'sawtooth')); noise(t, .5, .4, 3000, .7, 'bandpass', 0, 300); };
   S.slam = () => { const t = now(); tone(110, t, .6, 1, 'sine', 34); noise(t, .28, .9, 340, .6, 'lowpass'); [880, 1320, 2217].forEach(f => tone(f, t, 1.6, .12, 'sine')); };
+  S.scrape = () => { const t = now(); noise(t, .12, .22, r(2600, 4200), 3, 'bandpass', 0, 1800); };
   S.flash = () => { const t = now(); noise(t, .9, .35, 900, .5, 'bandpass', 0, 7000); [659, 831, 988, 1319, 1661].forEach(f => tone(f, t + .05, 1.5, .1, 'sine')); };
   S.ooh = () => { const t = now(); for (let i = 0; i < 6; i++) { const f = r(150, 260); vowel(f, t + r(0, .09), r(.3, .5), .16, 480, f * 1.2); } };
   function vowel(f, t, dur, vol, formant, to) {

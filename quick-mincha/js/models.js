@@ -600,13 +600,11 @@
     }
 
     // the dedication plaque that ends every run
-    const plaqueTex = canvasTex(768, 560, () => {});
-    const pl = new T.Group();
-    pl.add(solid([part(box(2.0, 1.48, .12, .05), W2)], mat.wood));
-    pl.add(solid([part(box(1.84, 1.32, .1, .04), '#fff', [0, 0, .04])], mat.brass));
-    const pf = new T.Mesh(new T.PlaneGeometry(1.78, 1.27), new T.MeshStandardMaterial({ map: plaqueTex, transparent: true, roughness: .35, metalness: .3 }));
-    pf.position.z = .094; pl.add(pf);
-    pl.add(solid([-1, 1].flatMap(a => [-1, 1].map(c => part(ball(.05, 12, 8), '#fff', [a * .84, c * .58, .1], [0, 0, 0], [1, 1, .6]))), mat.brass));
+    const pl = new T.Group(), plaqueTex = canvasTex(Brass.W, Brass.H, () => {}), pw = 3.0, ph = pw * Brass.H / Brass.W;
+    pl.add(solid([part(box(pw + .3, ph + .3, .14, .05), W2)], mat.wood));
+    pl.add(solid([part(box(pw + .06, ph + .06, .1, .03), '#fff', [0, 0, .05])], mat.brass));
+    const worn = new T.Mesh(new T.PlaneGeometry(pw, ph), new T.MeshStandardMaterial({ map: plaqueTex, transparent: true, roughness: .42, metalness: .15 }));
+    worn.position.z = .104; pl.add(worn); pl.worn = worn;
     pl.visible = false; scene.add(pl);
 
     return { spill, doors, flap, bulbM, people, plaque: pl, plaqueTex, board, open: 0 };

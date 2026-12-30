@@ -46,11 +46,15 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 body:not(.playing) #controls, body:not(.playing) #pause, body:not(.playing):has(#title.gone) #mute { opacity: 0; visibility: hidden; }
 
 section { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; }
-#title { justify-content: flex-end; padding: 0 16px calc(5vh + var(--sab)); pointer-events: none; transition: opacity .25s; }
+#title { justify-content: space-between; padding: calc(19vh + var(--sat)) 16px calc(3vh + var(--sab)); pointer-events: none; transition: opacity .25s; }
 #title.gone { opacity: 0; visibility: hidden; }
 h1 { position: relative; margin: 0 0 26px; padding: .3em .55em .36em; border-radius: .5em; background: var(--paper); font-size: clamp(32px, 5.4vh, 52px); line-height: 1.02; font-style: italic; letter-spacing: -.02em; text-align: center; box-shadow: 0 8px 22px rgba(30, 20, 10, .34); }
-h1::after { content: ""; position: absolute; left: 24%; top: -20px; border: 13px solid transparent; border-bottom: 22px solid var(--paper); border-top: 0; }
+h1::after { content: ""; position: absolute; left: 24%; bottom: -20px; border: 13px solid transparent; border-top: 22px solid var(--paper); border-bottom: 0; }
 .panel { display: grid; justify-items: center; gap: 12px; text-align: center; pointer-events: auto; }
+.how { margin: 0; padding: 9px 15px 10px; border-radius: 18px; background: rgba(28, 20, 15, .8); color: #fff; text-align: left; font-size: 14px; line-height: 1.2; }
+.how div { display: grid; grid-template-columns: 4.3em 1fr; gap: 8px; padding: 2px 0; } .how dt { color: #ffc93f; } .how dd { margin: 0; }
+#best:empty { display: none; }
+
 #title p { margin: 0; max-width: 21em; color: #fff; text-shadow: 0 1px 2px #000, 0 0 12px rgba(0, 0, 0, .9); text-wrap: balance; }
 .go { min-height: 58px; padding: 0 32px 4px; border-radius: 29px; background: var(--blue); color: #fff; font-size: 20px; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .22), inset 0 3px 4px rgba(255, 255, 255, .35), 0 6px 14px rgba(20, 15, 10, .36); }
 .plain { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--paper); font-size: 16px; }
@@ -74,8 +78,8 @@ h1::after { content: ""; position: absolute; left: 24%; top: -20px; border: 13px
 #flash { position: fixed; inset: 0; background: #fffaf0; opacity: 0; pointer-events: none; }
 #flash.white { animation: flash .8s ease-out; }
 @keyframes flash { 0%, 12% { opacity: 1; } 100% { opacity: 0; } }
-.keys { display: none; }
-@media (pointer: fine) { .keys { display: block; } .touch { display: none; } }
+.how.keys { display: none; }
+@media (pointer: fine) { .how.keys { display: block; } .how.touch { display: none; } }
 @media (max-height: 480px) { .bub > div { font-size: 12px; padding: 5px 9px 6px; max-width: 150px; } #title { padding-bottom: calc(10px + var(--sab)); } #title p { font-size: 14px; } }
 @media (max-height: 560px) { #controls #leap { right: 94px; bottom: 0; width: 72px; height: 72px; } }
 
@@ -106,3 +110,11 @@ h1::after { content: ""; position: absolute; left: 24%; top: -20px; border: 13px
 @keyframes say { 0% { opacity: 0; } 4%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lap, .lunge, .minyan > .hat { animation: none; } .lunge { transform: rotate(-70deg); } .minyan { animation: breathe 1.6s infinite alternate; } }
 @keyframes breathe { to { opacity: .55; } }
+/* wide screens: heading on one side, instructions on the other, bimah in between */
+@media (min-aspect-ratio: 5/4) {
+  #title { flex-direction: row; align-items: center; justify-content: center; gap: max(300px, 62vh); padding: 0 24px; }
+  #title h1, #title .panel { flex: 1 1 0; max-width: 330px; margin: 0; } #title h1::after { left: auto; right: -20px; bottom: 45%; border: 13px solid transparent; border-left: 22px solid var(--paper); border-right: 0; }
+}
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  #title { gap: 70vh; padding: 84px 20px 0; } #title .panel { gap: 10px; } .how { padding: 8px 12px; font-size: 13px; } .how div { grid-template-columns: 4em 1fr; gap: 6px; } #title .go { min-height: 48px; font-size: 18px; } #title h1 { font-size: 26px; }
+}
