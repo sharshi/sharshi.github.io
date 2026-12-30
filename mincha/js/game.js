@@ -507,7 +507,7 @@
   const blobOf = () => new Promise(r => card.toBlob(r, 'image/png'));
   $('save').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await blobOf()); a.download = 'quick-mincha-dedication.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   $('share').onclick = async () => {
-    const r = G.result, text = `I went in for a quick Mincha and dedicated the ${r.wing}. Rumored net worth: ${r.worth}. Actual cash spent: ${r.spent}. https://www.sharshi.com/quick-mincha/`;
+    const r = G.result, text = `I went in for a quick Mincha and dedicated the ${r.wing}. Rumored net worth: ${r.worth}. Actual cash spent: ${r.spent}. https://www.sharshi.com/mincha/`;
     if ($('share').textContent === 'Share') {
       const f = new File([await blobOf()], 'quick-mincha-dedication.png', { type: 'image/png' });
       try { await navigator.share(navigator.canShare({ files: [f] }) ? { files: [f], text } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; }
