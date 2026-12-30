@@ -113,8 +113,13 @@ h1::after { content: ""; position: absolute; left: 24%; bottom: -20px; border: 1
 /* wide screens: heading on one side, instructions on the other, bimah in between */
 @media (min-aspect-ratio: 5/4) {
   #title { flex-direction: row; align-items: center; justify-content: center; gap: max(300px, 62vh); padding: 0 24px; }
-  #title h1, #title .panel { flex: 1 1 0; max-width: 330px; margin: 0; } #title h1::after { left: auto; right: -20px; bottom: 45%; border: 13px solid transparent; border-left: 22px solid var(--paper); border-right: 0; }
+  #title h1, #title .panel { flex: 1 1 0; max-width: 330px; margin: 0; } #title h1::after { left: auto; right: -20px; bottom: calc(50% - 13px); border: 13px solid transparent; border-left: 22px solid var(--paper); border-right: 0; }
 }
 @media (min-aspect-ratio: 5/4) and (max-height: 560px) {
-  #title { gap: 70vh; padding: 84px 20px 0; } #title .panel { gap: 10px; } .how { padding: 8px 12px; font-size: 13px; } .how div { grid-template-columns: 4em 1fr; gap: 6px; } #title .go { min-height: 48px; font-size: 18px; } #title h1 { font-size: 26px; }
+  #title { gap: 70vh; padding: 84px 20px 0; } #title .panel { gap: 10px; } .how { padding: 8px 12px; font-size: 13px; } .how div { grid-template-columns: 4em 1fr; gap: 6px; } #title .go { min-height: 48px; font-size: 18px; } #title h1 { font-size: 22px; }
 }
+@media (max-aspect-ratio: 5/4) {
+  #title { padding-top: calc(17.5vh + var(--sat)); }
+  #title h1 { font-size: clamp(21px, 3.3vh, 32px); white-space: nowrap; padding: .34em .8em .44em; } #title h1::after { left: 50%; margin-left: -9px; bottom: -13px; border-width: 14px 9px 0; }
+}
+@media (max-aspect-ratio: 5/4) and (max-height: 700px) { .panel { gap: 9px; } .how { font-size: 13px; padding: 6px 13px 7px; } .how div { padding: 1px 0; } #title .go { min-height: 48px; font-size: 18px; } #title { padding-bottom: calc(1.6vh + var(--sab)); } }
